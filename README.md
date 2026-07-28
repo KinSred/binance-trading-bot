@@ -1,95 +1,95 @@
-# Binance Algorithmic Trading Bot
+# Bot Giao Dịch Thuật Toán Binance
 
-An advanced, highly concurrent, and strictly validated algorithmic trading bot built for the Binance Spot market. 
+Một hệ thống bot giao dịch thuật toán nâng cao, tối ưu cho xử lý đồng thời và được kiểm duyệt chặt chẽ, xây dựng dành riêng cho thị trường Binance Spot.
 
-**Current Status**: Phase 5A - Local Quality Gate Passed. Operational Verification Pending. (Core exchange gateway and test-order validation complete. Production matching-engine capabilities are strictly locked).
+**Trạng thái hiện tại**: Phase 5A - Đã vượt qua cổng kiểm duyệt chất lượng nội bộ (Local Quality Gate). Chờ xác minh hoạt động thực tế (Operational Verification Pending). Các tính năng giao dịch và đặt lệnh (matching-engine) thực tế trên sàn đang được khóa để đảm bảo an toàn.
 
-## Features
+## Tính năng nổi bật
 
-- **Strict Preflight Validation**: Evaluates dynamic context (account equity, asset allocations, and open orders) before reaching the exchange gateway to ensure absolute safety and rule compliance.
-- **Atomic Deduplication**: Uses PostgreSQL `INSERT ... ON CONFLICT DO NOTHING` for true atomicity, preventing duplicate order execution.
-- **Robust State Machine**: Ensures durability across system crashes. The dual-transaction pattern preserves state around external API calls, intelligently handling `UNKNOWN` network states for manual reconciliation.
-- **Concurrent Rate Limiting**: Global `asyncio.Condition` based rate limiter to handle Binance 429 cooldowns and gracefully pause on 418 IP bans.
-- **WebSocket Data Streams**: Seamless real-time integration with Binance Spot Testnet using HMAC-SHA256 signature subscriptions.
-- **AI Review Integration**: Pluggable AI Reviewer architecture intended for continuous strategy evaluation.
+- **Kiểm Duyệt Preflight Nghiêm Ngặt**: Xác minh kỹ lưỡng trạng thái bối cảnh (số dư tài khoản, phân bổ tài sản, các lệnh đang mở) trước khi gửi yêu cầu đến sàn giao dịch, đảm bảo an toàn tuyệt đối và tuân thủ các quy tắc rủi ro.
+- **Chống Trùng Lặp Nguyên Tử (Atomic Deduplication)**: Sử dụng kỹ thuật `INSERT ... ON CONFLICT DO NOTHING` của PostgreSQL để đạt tính nguyên tử thực sự, ngăn chặn hoàn toàn việc đặt lệnh trùng lặp.
+- **Máy Trạng Thái (State Machine) Mạnh Mẽ**: Đảm bảo dữ liệu bền vững ngay cả khi hệ thống gặp sự cố. Mô hình hai giao dịch (dual-transaction) bảo toàn trạng thái xoay quanh các lệnh gọi API bên ngoài, xử lý thông minh các trạng thái mạng `UNKNOWN` để có thể đối soát thủ công.
+- **Giới Hạn Tần Suất (Rate Limiting) Đồng Thời**: Sử dụng `asyncio.Condition` làm rate limiter toàn cục nhằm xử lý các mốc giới hạn (cooldown 429) của Binance và tự động tạm ngưng khi bị cấm IP (lỗi 418).
+- **Luồng Dữ Liệu WebSocket**: Tích hợp mượt mà theo thời gian thực với Binance Spot Testnet bằng phương thức đăng ký dựa trên chữ ký bảo mật HMAC-SHA256.
+- **Tích Hợp AI Review**: Kiến trúc có thể cắm (pluggable) dành cho AI Reviewer để liên tục đánh giá chiến lược giao dịch trong tương lai.
 
-## Architecture & Tech Stack
+## Kiến Trúc & Công Nghệ
 
-- **Language**: Python 3.12+
-- **Database**: PostgreSQL 15 (via SQLAlchemy & Asyncpg) + Alembic for migrations
+- **Ngôn ngữ**: Python 3.12+
+- **Cơ Sở Dữ Liệu**: PostgreSQL 15 (thông qua SQLAlchemy & Asyncpg) + Alembic để quản lý migration
 - **Caching & Locking**: Redis
-- **Testing**: Pytest with full `pytest-asyncio`, `pytest-cov`, and `MagicMock` usage (Target coverage > 95%).
-- **Package Manager**: `uv`
+- **Testing**: Pytest kết hợp toàn diện với `pytest-asyncio`, `pytest-cov`, và `MagicMock` (Mục tiêu độ phủ mã > 95%).
+- **Quản lý Package**: `uv`
 
-## Project Structure
+## Cấu Trúc Dự Án
 
-- `/app`: Core application logic (execution, market data, indicators, strategy, AI reviewer).
-  - `/execution`: Exchange gateway, state machine, deduplication, filters, preflight, stream clients.
-- `/tests`: Comprehensive test suite (Unit & Integration tests).
-- `/scripts`: Shell scripts for CI/CD and operational verification.
-- `docker-compose.yml` / `docker-compose.test.yml`: Dockerized infrastructure for Postgres and Redis.
-- `Makefile`: Commands for running the application and tests.
+- `/app`: Các logic cốt lõi của ứng dụng (execution, market data, indicators, strategy, ai reviewer).
+  - `/execution`: Gateway giao tiếp sàn, máy trạng thái, chống trùng lặp, bộ lọc, preflight, stream client.
+- `/tests`: Bộ test toàn diện (Unit & Integration tests).
+- `/scripts`: Các script shell hỗ trợ CI/CD và xác minh hoạt động (operational verification).
+- `docker-compose.yml` / `docker-compose.test.yml`: Môi trường hạ tầng container cho Postgres và Redis.
+- `Makefile`: Các lệnh rút gọn hỗ trợ chạy ứng dụng và test.
 
-## Setup & Installation
+## Hướng Dẫn Cài Đặt
 
-### Prerequisites
+### Yêu Cầu Hệ Thống
 - Docker & Docker Compose
-- `uv` (Fast Python package manager)
+- `uv` (Trình quản lý package Python siêu tốc)
 - Python 3.12
 
-### 1. Environment Configuration
-Copy the example environment file and configure it:
+### 1. Cấu Hình Biến Môi Trường
+Copy file môi trường mẫu và thiết lập lại:
 ```bash
 cp .env.example .env.local
 ```
-*(For Binance Testnet, configure `.env.testnet.local` with your HMAC credentials).*
+*(Đối với Binance Testnet, hãy cấu hình file `.env.testnet.local` bằng thông tin HMAC credentials của bạn).*
 
-### 2. Infrastructure
-Start the required databases (PostgreSQL and Redis):
+### 2. Khởi Động Hạ Tầng
+Chạy các cơ sở dữ liệu cần thiết (PostgreSQL và Redis):
 ```bash
 docker compose up -d
 ```
-For integration tests, start the test environment:
+Để chạy integration test, hãy khởi động môi trường test:
 ```bash
 docker compose -f docker-compose.test.yml up -d postgres-test
 ```
 
 ### 3. Database Migrations
-Run Alembic to upgrade the database schema:
+Chạy công cụ Alembic để nâng cấp schema cơ sở dữ liệu lên phiên bản mới nhất:
 ```bash
 uv run alembic upgrade head
 ```
 
-## Running the Application
+## Chạy Ứng Dụng
 
-To run the main trading worker (currently listening to testnet streams):
+Để chạy worker giao dịch chính (hiện tại đang lắng nghe dữ liệu từ stream testnet):
 ```bash
 uv run main.py
 ```
 
-## Testing & Verification
+## Testing & Xác Minh
 
-The system maintains a strict branch coverage requirement (>90% globally, >95% for core modules).
+Hệ thống có quy định cực kỳ khắt khe về độ phủ mã (Branch coverage yêu cầu >90% toàn dự án, >95% đối với các module cốt lõi).
 
-Run the full test suite:
+Chạy toàn bộ test suite:
 ```bash
 uv run pytest -q -ra
 ```
 
-Run tests with coverage:
+Chạy test và xem độ phủ mã:
 ```bash
 uv run pytest --cov=app --cov-branch --cov-report=term-missing
 ```
 
-### Operational Verification
+### Xác Minh Hoạt Động (Operational Verification)
 
-To verify the system against the real testnet or local postgres (Phase 5A requirement):
+Để xác minh hệ thống hoạt động thực tế với testnet và postgres nội bộ (yêu cầu của Phase 5A):
 ```bash
 ./scripts/verify_phase5a_postgres.sh
 ./scripts/verify_phase5a_testnet.sh
 ```
 
-## Safety & Disclaimers
+## Cảnh Báo An Toàn
 
-- **VALIDATION ONLY**: By default, this system operates in `VALIDATION_ONLY` mode. Real money trading is heavily restricted.
-- Never commit actual Binance API keys or secrets to the repository. Use environment variables.
+- **CHỈ KIỂM THỬ (VALIDATION ONLY)**: Mặc định, hệ thống hoạt động trong chế độ `VALIDATION_ONLY`. Mọi hình thức giao dịch bằng tiền thật đang bị khóa.
+- Tuyệt đối không commit các khóa Binance API (Key/Secret) vào repository. Hãy luôn sử dụng biến môi trường.
