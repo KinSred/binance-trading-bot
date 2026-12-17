@@ -17,8 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - Implemented `PrometheusMetrics` in `app/core/metrics.py` and mounted `GET /metrics` (`text/plain; version=0.0.4`).
   - Added non-blocking `WebhookNotifier` (`app/notifications/webhooks.py`) supporting Telegram Bot API, Discord, and Generic JSON webhooks with 5-second timeouts and URL token redaction.
   - Added `GET /api/v1/dashboard/stream` Server-Sent Events (SSE) endpoint with clean disconnect/shutdown handling.
-- **Web Dashboard Backtest Lab & Live Stream Upgrade (`app/web/`)**: Added bilingual (`EN | VI`, Dark & Light) **Backtest Lab** tab with parameter controls, 6 KPI cards, HiDPI Canvas **Equity Curve** (`EquityCurveChart`), and Trade History table, plus SSE live status pill (with polling fallback) and **Sync Live Prices** button in Paper Mode.
+- **Web Dashboard Backtest Lab & Live Stream Upgrade (`app/web/`)**: Added bilingual (`EN | VI`, Dark & Light) **Backtest Lab** tab with parameter controls, 6 KPI cards, HiDPI Canvas **Equity Curve** (`EquityCurveChart`), and Trade History table, plus SSE live status pill (with polling fallback), **Sync Live Prices** button in Paper Mode, and `/favicon.ico` SVG icon route.
 - **Production Docker, CI & Community Templates**: Added `migrate` (`alembic upgrade head`) init service to `docker-compose.yml`, extracted local dev `--reload` & volume mounts to `docker-compose.override.yml`, added PostgreSQL 15 `integration-tests` job to `.github/workflows/ci.yml`, added `ADR-006`, and added `.github/` issue/PR templates and Dependabot config.
+- **Bilingual `v1.1.0` Documentation & Verified Screenshots**: Synced `README.md` (EN) and `README.vi.md` (VI) to 100% `v1.1.0` parity with updated architecture diagram, CLI backtester commands, expanded API/environment tables, and 6 refreshed screenshots under `docs/screenshots/` (including `backtest-lab-en.png`).
 
 ### Security
 - **Server-Side Scoped RBAC (`app/api/auth.py`, `app/config/settings.py`)**: Added `TRADER_API_KEY` (`["TRADER"]`) and `RISK_MANAGER_API_KEY` (`["TRADER", "RISK_MANAGER"]`) with strict server-side role derivation so client-supplied `X-Operator-Roles` headers can never escalate privileges when `APP_DEMO_MODE=false`.
@@ -28,7 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - **OpenAI Structured-Output Client (`app/ai/client.py`)**: Fixed broken `openai` SDK call by removing `# type: ignore[attr-defined]`, migrating to the verified `client.responses.parse(..., instructions=..., input=..., text_format=AIReviewerOutput, store=False)` signature, and enriching prompts with indicator context (`close`, `ema20`, `ema50`, `rsi14`, `atr14`).
 - **Foreign Key Propagation (`app/risk/services.py`, `app/risk/schemas.py`)**: Wired persisted `AIReview.id` into `ReviewedSignalContext.reviewed_signal_id` so PostgreSQL `RiskDecision` and `TradeProposal` foreign keys link cleanly.
-- **Documentation Hygiene**: Removed duplicate root `PHASE5A_VERIFICATION.md` and `docs/SECURITY.md` and marked `docs/adr-003-react-vite-spa-instead-of-nextjs.md` as superseded by `ADR-006`.
+- **Dashboard Responsive & Chart Polish (`app/web/`, `app/main.py`)**: Wrapped mobile (`390px`) header controls and ticker metadata to eliminate horizontal overflow, aligned edge X-axis timestamps on `EquityCurveChart`, and eliminated `/favicon.ico` 404 console errors.
+- **Documentation Hygiene**: Removed duplicate root `PHASE5A_VERIFICATION.md` and `docs/SECURITY.md`, updated `SECURITY.md` for v1.1.0 server-side scoped RBAC, and marked `docs/adr-003-react-vite-spa-instead-of-nextjs.md` as superseded by `ADR-006`.
 
 ## [1.0.0] - 2026-12-17
 
