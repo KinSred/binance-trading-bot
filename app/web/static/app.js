@@ -1,4 +1,4 @@
-/* Binance Algorithmic Trading Bot — Web Control Dashboard Controller */
+/* EzQuant — Web Control Dashboard Controller */
 (function () {
   const THEME_STORAGE_KEY = "btb_theme";
   const i18n = window.BTB_I18N;

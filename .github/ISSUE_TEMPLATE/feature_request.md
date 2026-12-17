@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a strategy, risk guardrail, observability feature, or dashboard enhancement
+about: Suggest a strategy, risk guardrail, observability feature, or dashboard enhancement for EzQuant
 title: "[Feature]: "
 labels: ["enhancement"]
 ---

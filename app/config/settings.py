@@ -13,8 +13,8 @@ _INSECURE_DEFAULT_SECRETS: frozenset[str] = frozenset(
 
 
 class Settings(BaseSettings):
-    app_name: str = Field(default="Binance Algorithmic Trading Bot")
-    app_version: str = Field(default="1.1.0")
+    app_name: str = Field(default="EzQuant")
+    app_version: str = Field(default="1.2.0")
     app_demo_mode: bool = Field(default=True)
     app_paper_live_feed: bool = Field(default=False)
     app_host: str = Field(default="127.0.0.1")

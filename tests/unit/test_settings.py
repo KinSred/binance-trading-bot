@@ -6,6 +6,8 @@ from app.config.settings import Settings
 
 def test_default_settings():
     settings = Settings()
+    assert settings.app_name == "EzQuant"
+    assert settings.app_version == "1.2.0"
     assert settings.environment == "development"
     assert settings.live_trading_enabled is False
     assert settings.human_approval_required is True
@@ -60,7 +62,7 @@ def test_secret_not_in_repr():
 def test_non_demo_and_production_reject_default_or_short_secret_key():
     # Default demo mode remains frictionless
     demo_cfg = Settings(app_demo_mode=True)
-    assert demo_cfg.app_version == "1.1.0"
+    assert demo_cfg.app_version == "1.2.0"
 
     # APP_DEMO_MODE=false with default placeholder fails fast
     with pytest.raises(ValidationError, match="secret_key must be replaced"):

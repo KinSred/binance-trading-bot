@@ -1,7 +1,7 @@
 [project]
-name = "binance-trading-bot"
-version = "1.1.0"
-description = "Safety-first algorithmic trading bot & monitoring terminal for Binance Spot with deterministic risk controls, historical backtesting, AI trade review, and zero-config paper simulation mode"
+name = "ez-quant"
+version = "1.2.0"
+description = "EzQuant (EzManager Ecosystem) — Safety-first algorithmic trading engine, Historical Backtesting Lab, risk controller & bilingual EN/VI web terminal compatible with Binance Spot"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"

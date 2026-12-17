@@ -1,14 +1,14 @@
-# Contributing to Binance Algorithmic Trading Bot
+# Contributing to EzQuant
 
-Thank you for contributing to `binance-trading-bot`. Because this codebase handles market data, risk engines, and exchange execution pipelines, every change must uphold strict safety, determinism, and test coverage standards.
+Thank you for contributing to **EzQuant** (`KinSred/ez-quant`, part of the EzManager Ecosystem). Because this codebase handles market data, risk engines, and exchange execution pipelines, every change must uphold strict safety, determinism, and test coverage standards.
 
 ## Development Setup
 
 1. Install [uv](https://docs.astral.sh/uv/) and Python 3.12+.
 2. Clone the repository and sync dependencies:
    ```bash
-   git clone https://github.com/KinSred/binance-trading-bot.git
-   cd binance-trading-bot
+   git clone https://github.com/KinSred/ez-quant.git
+   cd ez-quant
    uv sync
    ```
 3. Run the zero-config Paper Simulation Mode & Web Control Dashboard locally:

@@ -1,8 +1,18 @@
 # Changelog
 
-All notable changes to `binance-trading-bot` are documented in this file.
+All notable changes to **EzQuant** (`KinSred/ez-quant`, formerly `binance-trading-bot`) are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.2.0] - 2026-12-17
+
+### Changed
+- **EzQuant Brand Identity & EzManager Ecosystem Integration**: Rebranded the repository, Python distribution (`ez-quant`), CLI/FastAPI metadata, and bilingual Web Control Dashboard to **EzQuant** (part of the [EzManager](https://ezmanager.info.vn/) Ecosystem) using the **Q1 Sovereign Gold (`#CA8A04`) Shielded Pulse** brand kit while keeping Python package imports (`app.*`) 100% backwards-compatible.
+- **Multi-Device Icons, Manifest & SEO Hygiene**: Shipped `app-icon.svg`, `logo-mark.svg`, `logo-mark-dark.svg`, multi-size PNG favicons (`16x16`, `32x32`, `48x48`), `/favicon.ico`, `apple-touch-icon-180.png`, PWA `icon-192.png` / `icon-512.png` / `icon-maskable-512.png`, `manifest.webmanifest`, `og-card-1200x630.png`, and `/robots.txt`, wired `16x16` and `32x32` PNG favicons in `app/web/index.html`, and removed unreferenced redundant vector duplicates.
+- **Documentation, Governance & Community Files**: Updated `README.md` (EN), `README.vi.md` (VI), `CONTRIBUTING.md`, `SECURITY.md`, and `.github/ISSUE_TEMPLATE/*` to `KinSred/ez-quant`, added the matching **EzManager Ecosystem** table to both READMEs, grouped Dependabot `uv` (minor/patch) and `github-actions` updates, and refreshed all 6 desktop/mobile screenshots in `docs/screenshots/` under the EzQuant Q1 Sovereign Gold theme.
+
+### Fixed
+- **PostgreSQL 15 Integration Tests & Migration Downgrade Ordering**: Fixed integration test isolation and Alembic downgrade table drop order so both `quality-gate` and PostgreSQL 15 `integration-tests` CI jobs pass cleanly.
 
 ## [1.1.0] - 2026-12-17
 
@@ -51,5 +61,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Resolved all 70 `ruff` lint issues and 107 strict `mypy` errors across `app/` and `tests/`.
 - Removed tracked `.coverage` artifact from Git and tightened `.gitignore`.
 
-[1.1.0]: https://github.com/KinSred/binance-trading-bot/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/KinSred/binance-trading-bot/releases/tag/v1.0.0
+[1.2.0]: https://github.com/KinSred/ez-quant/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/KinSred/ez-quant/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/KinSred/ez-quant/releases/tag/v1.0.0

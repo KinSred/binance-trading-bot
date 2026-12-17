@@ -1,5 +1,5 @@
-"""Binance Algorithmic Trading Bot & Monitoring Terminal."""
+"""EzQuant — Safety-First Algorithmic Trading & Risk Terminal (EzManager Ecosystem)."""
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = ["__version__"]

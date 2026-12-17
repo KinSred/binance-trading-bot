@@ -21,14 +21,15 @@ def client():
 
 
 def test_version_and_health_endpoints(client: TestClient):
-    assert __version__ == "1.1.0"
+    assert __version__ == "1.2.0"
 
     for path in ("/health", "/api/v1/health"):
         resp = client.get(path)
         assert resp.status_code == 200
         body = resp.json()
         assert body["status"] == "ok"
-        assert body["version"] == "1.1.0"
+        assert body["app"] == "EzQuant"
+        assert body["version"] == "1.2.0"
         assert body["demo_mode"] is True
         assert body["live_trading_enabled"] is False
         assert body["human_approval_required"] is True
@@ -69,6 +70,9 @@ def test_web_dashboard_html_static_assets_and_openapi(client: TestClient):
         "/static/chart.js",
         "/static/app.js",
         "/static/brand/app-icon.svg",
+        "/static/brand/favicon-16x16.png",
+        "/static/brand/favicon-32x32.png",
+        "/static/brand/favicon-48x48.png",
         "/static/brand/manifest.webmanifest",
         "/static/brand/og-card-1200x630.png",
     ):
@@ -85,7 +89,8 @@ def test_web_dashboard_html_static_assets_and_openapi(client: TestClient):
     docs_resp = client.get("/docs")
     assert docs_resp.status_code == 200
     openapi = client.get("/openapi.json").json()
-    assert openapi["info"]["version"] == "1.1.0"
+    assert openapi["info"]["title"] == "EzQuant"
+    assert openapi["info"]["version"] == "1.2.0"
 
 
 def test_prometheus_metrics_endpoint(client: TestClient):
@@ -106,7 +111,7 @@ def test_dashboard_read_endpoints(client: TestClient):
     overview = client.get("/api/v1/dashboard/overview")
     assert overview.status_code == 200
     ov_data = overview.json()
-    assert ov_data["app_version"] == "1.1.0"
+    assert ov_data["app_version"] == "1.2.0"
     assert len(ov_data["tickers"]) == 3
 
     candles = client.get("/api/v1/dashboard/candles?symbol=ETHUSDT&timeframe=1h&limit=60")
@@ -178,7 +183,7 @@ def test_dashboard_backtest_sse_and_sync_public_endpoints(client: TestClient, mo
     assert "event: overview" in sse_resp.text
     data_line = next(line for line in sse_resp.text.splitlines() if line.startswith("data: "))
     parsed_ev = json.loads(data_line.removeprefix("data: "))
-    assert parsed_ev["app_version"] == "1.1.0"
+    assert parsed_ev["app_version"] == "1.2.0"
 
     # 3. Read-only Sync Public Market Prices (mocked public client)
     async def _fake_prices(self, symbols):

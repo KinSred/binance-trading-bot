@@ -1,19 +1,21 @@
 [English](README.md) | [Tiếng Việt](README.vi.md)
 
-# EzQuant (trước đây là Binance Algorithmic Trading Bot)
+# EzQuant
 
-[![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-v1.1.0-ca8a04)](CHANGELOG.md)
+*Thuộc hệ sinh thái [EzManager](https://ezmanager.info.vn/) · trước đây là `binance-trading-bot`*
+
+[![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-v1.2.0-ca8a04)](CHANGELOG.md)
 [![Hệ sinh thái](https://img.shields.io/badge/EzManager-Ecosystem-1d4ed8)](https://ezmanager.info.vn/)
 [![Giấy phép: MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-047857)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)](app/main.py)
-[![CI](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml)
+[![CI](https://github.com/KinSred/ez-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/KinSred/ez-quant/actions/workflows/ci.yml)
 
-Hệ thống giao dịch thuật toán, kiểm soát rủi ro, phòng kiểm thử lịch sử (Backtesting Lab) và bảng điều khiển giám sát ưu tiên an toàn, tương thích Binance Spot (thuộc hệ sinh thái [EzManager](https://ezmanager.info.vn/)).
+EzQuant là hệ thống giao dịch thuật toán, kiểm soát rủi ro, phòng kiểm thử lịch sử (Backtesting Lab) và bảng điều khiển giám sát ưu tiên an toàn, tương thích Binance Spot (thuộc hệ sinh thái [EzManager](https://ezmanager.info.vn/)).
 
 Bạn có thể chạy ngay ở Chế Độ Mô Phỏng Paper không cần cấu hình (`APP_DEMO_MODE=true`) hoặc kết nối PostgreSQL 15 và Redis 7 qua tầng điều khiển hợp nhất. Dự án kết hợp bộ chiến lược EMA/RSI/ATR tùy chỉnh tham số, giới hạn rủi ro cứng bằng kiểu `Decimal`, bộ AI đánh giá lệnh xuất cấu trúc fail-closed trên OpenAI SDK, phân quyền RBAC cấp máy chủ, chỉ số Prometheus, luồng cập nhật SSE, cảnh báo webhook và bảng điều khiển web song ngữ (`EN | VI`) phục vụ trực tiếp từ FastAPI. Định tuyến đặt lệnh tiền thật mặc định luôn bị khóa (`LIVE_TRADING_ENABLED=false`, `EXECUTION_MODE=DISABLED`).
 
-![Bảng điều khiển giao diện tối tiếng Việt của Binance Algorithmic Trading Bot](docs/screenshots/dashboard-vi.png)
+![Bảng điều khiển giao diện tối tiếng Việt của EzQuant với nhận diện Q1 Sovereign Gold](docs/screenshots/dashboard-vi.png)
 
 ## Tính năng chính
 
@@ -30,15 +32,15 @@ Bạn có thể chạy ngay ở Chế Độ Mô Phỏng Paper không cần cấu
 
 ### Phòng Kiểm Thử Lịch Sử (Đường cong vốn, Chỉ số KPI & Sổ lệnh)
 
-![Tab Kiểm thử lịch sử hiển thị tham số, thẻ KPI, đường cong vốn và nhật ký giao dịch](docs/screenshots/backtest-lab-en.png)
+![Tab Kiểm thử lịch sử của EzQuant hiển thị tham số, thẻ KPI, đường cong vốn và nhật ký giao dịch](docs/screenshots/backtest-lab-en.png)
 
 | Giao diện sáng (Tiếng Anh) | Giao diện tối (Tiếng Anh) |
 | --- | --- |
-| ![Giao diện sáng bảng điều khiển](docs/screenshots/dashboard-light-en.png) | ![Giao diện tối bảng điều khiển](docs/screenshots/dashboard-en.png) |
+| ![Giao diện sáng tiếng Anh của EzQuant](docs/screenshots/dashboard-light-en.png) | ![Giao diện tối tiếng Anh của EzQuant](docs/screenshots/dashboard-en.png) |
 
 | AI đánh giá lệnh & hàng đợi phê duyệt | Giao diện di động (390px, Tiếng Việt) |
 | --- | --- |
-| ![Bảng AI đánh giá lệnh](docs/screenshots/ai-reviewer-en.png) | <img src="docs/screenshots/dashboard-mobile-vi.png" alt="Giao diện di động tiếng Việt" width="320" /> |
+| ![Bảng AI đánh giá lệnh của EzQuant](docs/screenshots/ai-reviewer-en.png) | <img src="docs/screenshots/dashboard-mobile-vi.png" alt="Giao diện di động tiếng Việt của EzQuant" width="320" /> |
 
 ## Kiến trúc tổng quan
 
@@ -67,8 +69,8 @@ flowchart LR
 ### Cài đặt và chạy
 
 ```bash
-git clone https://github.com/KinSred/binance-trading-bot.git
-cd binance-trading-bot
+git clone https://github.com/KinSred/ez-quant.git
+cd ez-quant
 uv sync
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
@@ -171,7 +173,7 @@ Xem đầy đủ cấu trúc cấu hình tại [`.env.example`](.env.example) v�
 | `APP_HOST` / `APP_PORT` | `127.0.0.1` / `8000` | Địa chỉ và cổng lắng nghe của Uvicorn |
 | `DEMO_INITIAL_EQUITY` | `25000.0` | Số vốn paper ban đầu (USDT) cho phiên mô phỏng |
 | `EXECUTION_MODE` | `DISABLED` | Cổng thực thi (`DISABLED` hoặc `VALIDATION_ONLY`; chặn chế độ giao dịch thật lúc khởi động) |
-| `LIVE_TRADING_ENABLED` | `false` | Khóa cứng ở giá trị `false` theo cơ chế an toàn của bản `v1.1.0` |
+| `LIVE_TRADING_ENABLED` | `false` | Khóa cứng ở giá trị `false` theo cơ chế an toàn của bản `v1.2.0` |
 | `HUMAN_APPROVAL_REQUIRED` | `true` | Bắt buộc người vận hành duyệt trước khi tạo ý định thực thi |
 | `ALLOW_LEVERAGE` / `ALLOW_SHORT` | `false` / `false` | Ràng buộc chỉ giao dịch Spot `1x` chiều mua |
 | `RISK_PER_TRADE_PCT` | `0.25` | Tỷ lệ vốn rủi ro tối đa cho mỗi lệnh (%) |
@@ -227,7 +229,7 @@ uv run pytest tests/integration -ra -k "not binance_testnet"
 ## Cấu trúc dự án
 
 ```text
-binance-trading-bot/
+ez-quant/
 ├── .github/                 # Quy trình CI (quality-gate + integration-tests Postgres), mẫu issue/PR, Dependabot
 ├── alembic/                 # Migration cơ sở dữ liệu (PostgreSQL 15)
 ├── app/
@@ -277,3 +279,18 @@ binance-trading-bot/
 Hoan nghênh mọi đóng góp cho dự án. Đọc [`CONTRIBUTING.md`](CONTRIBUTING.md) trước khi tạo pull request và xem [`CHANGELOG.md`](CHANGELOG.md) để theo dõi lịch sử phiên bản.
 
 Phát hành theo [Giấy phép MIT](LICENSE).
+
+## Hệ sinh thái EzManager
+
+EzQuant là một phần của hệ sinh thái phần mềm **[EzManager](https://ezmanager.info.vn/)**:
+
+| Sản phẩm | Lĩnh vực | Liên kết |
+| --- | --- | --- |
+| **EzManager Hub** | Tổng quan hệ sinh thái, danh mục sản phẩm và liên hệ | [ezmanager.info.vn](https://ezmanager.info.vn/) |
+| **EzResort** | Nền tảng vận hành khách sạn và khu nghỉ dưỡng | [ezresort.info.vn](https://ezresort.info.vn/) |
+| **EzPOS** | Phần mềm POS máy tính ngoại tuyến miễn phí cho bán lẻ và F&B | [KinSred/ezpos-app](https://github.com/KinSred/ezpos-app) |
+| **EzArrivals** | Công cụ theo dõi chuyến bay đến sân bay Việt Nam độc lập | [arrivals.io.vn](https://arrivals.io.vn/) |
+| **EzDistribution** | Vận hành phân phối sỉ B2B và quản lý kho (Hệ sinh thái EzManager) | Triển khai trực tiếp qua [EzManager](https://ezmanager.info.vn/) |
+| **EzBook** | Quản lý đặt sân và vận hành địa điểm | [KinSred/ez-book](https://github.com/KinSred/ez-book) |
+| **EzRecon** | Công cụ đối soát sao kê ngân hàng Việt Nam cục bộ | [KinSred/ez-recon](https://github.com/KinSred/ez-recon) ([Bản dùng thử](https://kinsred.github.io/ez-recon/)) |
+| **EzQuant** | Hệ thống giao dịch thuật toán và kiểm soát rủi ro (kho mã này) | [KinSred/ez-quant](https://github.com/KinSred/ez-quant) |

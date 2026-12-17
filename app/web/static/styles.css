@@ -1492,6 +1492,16 @@ select:focus-visible {
     position: static;
   }
 
+  .brand {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .brand__text {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
   .kpi-grid {
     grid-template-columns: 1fr;
   }

@@ -1,4 +1,4 @@
-"""Comprehensive unit test suite for Binance Trading Bot v1.1.0 features and P0 fixes."""
+"""Comprehensive unit test suite for EzQuant v1.1.0+ features and P0 fixes."""
 
 from __future__ import annotations
 

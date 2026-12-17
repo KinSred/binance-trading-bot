@@ -1,19 +1,21 @@
 [English](README.md) | [Tiếng Việt](README.vi.md)
 
-# EzQuant (formerly Binance Algorithmic Trading Bot)
+# EzQuant
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-ca8a04)](CHANGELOG.md)
+*Part of the [EzManager](https://ezmanager.info.vn/) Ecosystem · formerly `binance-trading-bot`*
+
+[![Version](https://img.shields.io/badge/version-v1.2.0-ca8a04)](CHANGELOG.md)
 [![Ecosystem](https://img.shields.io/badge/EzManager-Ecosystem-1d4ed8)](https://ezmanager.info.vn/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-047857)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)](app/main.py)
-[![CI](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml)
+[![CI](https://github.com/KinSred/ez-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/KinSred/ez-quant/actions/workflows/ci.yml)
 
-Safety-first algorithmic trading engine, risk controller, historical backtesting lab, and monitoring terminal compatible with Binance Spot (part of the [EzManager](https://ezmanager.info.vn/) ecosystem).
+EzQuant is a safety-first algorithmic trading engine, risk controller, historical backtesting lab, and monitoring terminal compatible with Binance Spot (part of the [EzManager](https://ezmanager.info.vn/) ecosystem).
 
 Run it immediately in zero-config Paper Simulation Mode (`APP_DEMO_MODE=true`) or connect it to PostgreSQL 15 and Redis 7 through the unified control backend. The system combines configurable EMA/RSI/ATR strategy rules, hard Python `Decimal` risk guardrails, a fail-closed OpenAI structured-output reviewer, server-side scoped RBAC approvals, Prometheus metrics, SSE live updates, outbound webhook alerts, and a built-in bilingual (`EN | VI`) web dashboard served directly from FastAPI. Live order routing stays locked off by default (`LIVE_TRADING_ENABLED=false`, `EXECUTION_MODE=DISABLED`).
 
-![Binance Algorithmic Trading Bot dark dashboard in English](docs/screenshots/dashboard-en.png)
+![EzQuant dark dashboard in English with Q1 Sovereign Gold branding](docs/screenshots/dashboard-en.png)
 
 ## Key Features
 
@@ -30,15 +32,15 @@ Run it immediately in zero-config Paper Simulation Mode (`APP_DEMO_MODE=true`) o
 
 ### Historical Backtest Lab (Equity Curve, KPIs & Trade Log)
 
-![Historical Backtest Lab tab showing parameters, KPI cards, equity curve, and trade log](docs/screenshots/backtest-lab-en.png)
+![EzQuant Historical Backtest Lab tab showing parameters, KPI cards, equity curve, and trade log](docs/screenshots/backtest-lab-en.png)
 
 | Light theme (English) | Dark terminal (Vietnamese) |
 | --- | --- |
-| ![Light theme dashboard](docs/screenshots/dashboard-light-en.png) | ![Vietnamese dark dashboard](docs/screenshots/dashboard-vi.png) |
+| ![EzQuant light theme dashboard in English](docs/screenshots/dashboard-light-en.png) | ![EzQuant dark dashboard in Vietnamese](docs/screenshots/dashboard-vi.png) |
 
 | AI Trade Reviewer & approval queue | Mobile layout (390px, Vietnamese) |
 | --- | --- |
-| ![AI Trade Reviewer panel](docs/screenshots/ai-reviewer-en.png) | <img src="docs/screenshots/dashboard-mobile-vi.png" alt="Mobile Vietnamese dashboard" width="320" /> |
+| ![EzQuant AI Trade Reviewer panel and approval queue](docs/screenshots/ai-reviewer-en.png) | <img src="docs/screenshots/dashboard-mobile-vi.png" alt="EzQuant mobile Vietnamese dashboard" width="320" /> |
 
 ## Architecture Overview
 
@@ -67,8 +69,8 @@ flowchart LR
 ### Install and run
 
 ```bash
-git clone https://github.com/KinSred/binance-trading-bot.git
-cd binance-trading-bot
+git clone https://github.com/KinSred/ez-quant.git
+cd ez-quant
 uv sync
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
@@ -171,7 +173,7 @@ See [`.env.example`](.env.example) and [`app/config/settings.py`](app/config/set
 | `APP_HOST` / `APP_PORT` | `127.0.0.1` / `8000` | Bind host and port for Uvicorn |
 | `DEMO_INITIAL_EQUITY` | `25000.0` | Starting paper equity in USDT for simulation sessions |
 | `EXECUTION_MODE` | `DISABLED` | Execution gate (`DISABLED` or `VALIDATION_ONLY`; live modes blocked at startup) |
-| `LIVE_TRADING_ENABLED` | `false` | Hard-locked `false` in `v1.1.0` safety posture |
+| `LIVE_TRADING_ENABLED` | `false` | Hard-locked `false` in `v1.2.0` safety posture |
 | `HUMAN_APPROVAL_REQUIRED` | `true` | Requires explicit operator approval before execution intent creation |
 | `ALLOW_LEVERAGE` / `ALLOW_SHORT` | `false` / `false` | Enforces 1x spot long-only operation |
 | `RISK_PER_TRADE_PCT` | `0.25` | Max capital risked per trade (%) |
@@ -227,7 +229,7 @@ uv run pytest tests/integration -ra -k "not binance_testnet"
 ## Project Structure
 
 ```text
-binance-trading-bot/
+ez-quant/
 ├── .github/                 # CI workflows (quality-gate + Postgres integration-tests), templates, Dependabot
 ├── alembic/                 # Database migrations (PostgreSQL 15)
 ├── app/
@@ -277,3 +279,18 @@ binance-trading-bot/
 Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request, and check [`CHANGELOG.md`](CHANGELOG.md) for version history.
 
 Licensed under the [MIT License](LICENSE).
+
+## EzManager Ecosystem
+
+EzQuant is part of the **[EzManager](https://ezmanager.info.vn/)** software ecosystem:
+
+| Product | Focus | Link |
+| --- | --- | --- |
+| **EzManager Hub** | Ecosystem overview, product catalog & contact | [ezmanager.info.vn](https://ezmanager.info.vn/) |
+| **EzResort** | Boutique hotel & resort operations platform | [ezresort.info.vn](https://ezresort.info.vn/) |
+| **EzPOS** | Free offline desktop POS for retail & F&B | [KinSred/ezpos-app](https://github.com/KinSred/ezpos-app) |
+| **EzArrivals** | Independent Vietnam airport flight arrivals tracker | [arrivals.io.vn](https://arrivals.io.vn/) |
+| **EzDistribution** | B2B wholesale & warehouse operations (EzManager Ecosystem) | Direct onboarding via [EzManager](https://ezmanager.info.vn/) |
+| **EzBook** | Venue & court booking operations | [KinSred/ez-book](https://github.com/KinSred/ez-book) |
+| **EzRecon** | Local-first Vietnamese bank reconciliation workbench | [KinSred/ez-recon](https://github.com/KinSred/ez-recon) ([Live Demo](https://kinsred.github.io/ez-recon/)) |
+| **EzQuant** | Safety-first algorithmic trading & risk terminal (this repo) | [KinSred/ez-quant](https://github.com/KinSred/ez-quant) |

@@ -1,4 +1,4 @@
-"""CLI launcher for the Binance Algorithmic Trading Bot API, Dashboard, and Historical Backtester."""
+"""CLI launcher for the EzQuant API, Dashboard, and Historical Backtester."""
 
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     parser = argparse.ArgumentParser(
-        description="Run the Binance Algorithmic Trading Bot API and Web Control Dashboard (or use `main.py backtest`)."
+        description="Run the EzQuant API and Web Control Dashboard (or use `main.py backtest`)."
     )
     parser.add_argument("--host", default=os.getenv("APP_HOST", "127.0.0.1"), help="Bind host (default: 127.0.0.1)")
     parser.add_argument(

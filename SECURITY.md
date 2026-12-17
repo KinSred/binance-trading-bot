@@ -1,6 +1,6 @@
 # Security & Financial Safety Policy
 
-Financial safety, credential isolation, and deterministic risk enforcement are first-order invariants of `binance-trading-bot`.
+Financial safety, credential isolation, and deterministic risk enforcement are first-order invariants of **EzQuant** (`KinSred/ez-quant`).
 
 ## 1. Safe-by-Default Execution Posture
 
@@ -31,7 +31,7 @@ Financial safety, credential isolation, and deterministic risk enforcement are f
 
 Please **do not** open a public GitHub issue for security vulnerabilities, credential leaks, or risk-bypass bugs.
 
-Report privately via [GitHub Security Advisories](https://github.com/KinSred/binance-trading-bot/security/advisories/new) with:
+Report privately via [GitHub Security Advisories](https://github.com/KinSred/ez-quant/security/advisories/new) with:
 - Affected component and version
 - Reproduction steps or proof of concept
 - Potential security or financial impact

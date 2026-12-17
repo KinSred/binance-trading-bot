@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug, runtime issue, or unexpected behavior in binance-trading-bot
+about: Report a bug, runtime issue, or unexpected behavior in EzQuant (KinSred/ez-quant)
 title: "[Bug]: "
 labels: ["bug"]
 ---
@@ -9,7 +9,7 @@ labels: ["bug"]
 Describe the bug clearly and concisely.
 
 ## Environment
-- Version: (e.g. `v1.1.0`)
+- Version: (e.g. `v1.2.0`)
 - Python version: (e.g. `3.12`)
 - Mode: (`APP_DEMO_MODE=true` or `APP_DEMO_MODE=false`)
 - OS / Runtime: (Linux / macOS / Windows / Docker)

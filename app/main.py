@@ -132,7 +132,7 @@ def create_app() -> FastAPI:
         index_path = WEB_DIR / "index.html"
         if not index_path.exists():
             return HTMLResponse(
-                "<h1>Binance Algorithmic Trading Bot</h1><p>Dashboard assets not found.</p>",
+                "<h1>EzQuant</h1><p>Dashboard assets not found.</p>",
                 status_code=503,
             )
         return FileResponse(str(index_path), media_type="text/html; charset=utf-8")
