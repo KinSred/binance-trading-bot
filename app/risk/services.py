@@ -82,8 +82,8 @@ class KillSwitchService:
             self.session.add(event)
             return event
             
-        ks_state.active = True
-        ks_state.version += 1
+        ks_state.active = True  # type: ignore[assignment]
+        ks_state.version += 1  # type: ignore[assignment]
         
         event = KillSwitchEvent(
             event_type="ACTIVATED",
@@ -123,8 +123,8 @@ class KillSwitchService:
         if not ks_state.active:
             raise ValueError("Kill Switch is not currently active")
             
-        ks_state.active = False
-        ks_state.version += 1
+        ks_state.active = False  # type: ignore[assignment]
+        ks_state.version += 1  # type: ignore[assignment]
         
         event = KillSwitchEvent(
             event_type="RESET",
@@ -217,9 +217,16 @@ class ApplicationRiskService:
             )
             self.session.add(outbox)
         else:
-            # Check if rejection requires Kill Switch (e.g. Daily Drawdown)
-            if eval_result.rejection_reason == "Max daily drawdown exceeded":
+            # Check if rejection requires Persistent Kill Switch (Total Drawdown breach)
+            if eval_result.rejection_reason in (
+                "Max total drawdown exceeded (Kill Switch)",
+                "Max daily drawdown exceeded",
+            ):
                 ks_service = KillSwitchService(self.session)
-                await ks_service.activate_kill_switch("Max daily drawdown exceeded", "SYSTEM", decision.id)  # type: ignore[arg-type]
+                await ks_service.activate_kill_switch(
+                    eval_result.rejection_reason,
+                    "SYSTEM",
+                    decision.id,  # type: ignore[arg-type]
+                )
 
         return decision

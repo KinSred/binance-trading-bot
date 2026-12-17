@@ -3,6 +3,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    app_name: str = Field(default="Binance Algorithmic Trading Bot")
+    app_version: str = Field(default="1.0.0")
+    app_demo_mode: bool = Field(default=True)
+    app_host: str = Field(default="127.0.0.1")
+    app_port: int = Field(default=8000, ge=1, le=65535)
+    demo_initial_equity: float = Field(default=25000.0, gt=0.0)
+    demo_auto_tick_seconds: int = Field(default=0, ge=0)
+
     environment: str = Field(default="development")
     live_trading_enabled: bool = Field(default=False)
     human_approval_required: bool = Field(default=True)
@@ -60,8 +68,8 @@ class Settings(BaseSettings):
     binance_ws_stream_base_url: str = Field(default="wss://stream.testnet.binance.vision/ws")
     binance_ws_api_base_url: str = Field(default="wss://ws-api.testnet.binance.vision/ws-api/v3")
     
-    market_symbols: list[str] = Field(default=["BTCUSDT", "ETHUSDT"])
-    market_timeframes: list[str] = Field(default=["15m"])
+    market_symbols: list[str] = Field(default=["BTCUSDT", "ETHUSDT", "SOLUSDT"])
+    market_timeframes: list[str] = Field(default=["15m", "1h", "4h"])
     
     # WebSocket Resilience
     websocket_reconnect_initial_seconds: int = Field(default=1)

@@ -1,8 +1,11 @@
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+from unittest.mock import AsyncMock, MagicMock
+
 import httpx
+import pytest
 from pydantic import SecretStr
+
 from app.execution.gateway import BinanceSpotGateway
+
 
 @pytest.fixture
 def gateway():
@@ -43,7 +46,7 @@ async def test_get_exchange_info_with_symbol(gateway):
     mock_resp.json.return_value = {"symbols": []}
     gateway.client.get.return_value = mock_resp
     
-    res = await gateway.get_exchange_info("BTCUSDT")
+    await gateway.get_exchange_info("BTCUSDT")
     gateway.client.get.assert_called_with("/api/v3/exchangeInfo", params={"symbol": "BTCUSDT"})
 
 @pytest.mark.asyncio

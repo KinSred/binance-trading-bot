@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binance Trading Bot — Control &amp; Risk Terminal</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Safety Banner: Always explicit when running Paper Simulation / Demo Mode -->
+  <div id="safety-banner" class="safety-banner" role="status" aria-live="polite">
+    <div class="container safety-banner__inner">
+      <div class="safety-banner__left">
+        <span class="status-dot status-dot--amber" aria-hidden="true"></span>
+        <strong id="banner-mode-label" data-i18n="banner.demoTitle">Paper Simulation Mode</strong>
+        <span class="safety-banner__sep" aria-hidden="true">|</span>
+        <span id="banner-mode-desc" data-i18n="banner.demoDesc">Simulated market data and paper ledger active. Live Binance order routing is locked off by default.</span>
+      </div>
+      <div class="safety-banner__right mono">
+        <span id="banner-exec-guard" class="guard-tag">LIVE_TRADING: OFF</span>
+        <span id="banner-version" class="version-tag">v1.0.0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Operational Command Bar -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8" />
+            <path d="M17 7h4v4" />
+          </svg>
+        </span>
+        <div class="brand__text">
+          <span class="brand__title" data-i18n="brand.title">Binance Spot Bot</span>
+          <span class="brand__subtitle" data-i18n="brand.subtitle">Deterministic Risk &amp; Execution Terminal</span>
+        </div>
+        <span id="header-state-badge" class="badge badge--green">
+          <span class="status-dot status-dot--green" aria-hidden="true"></span>
+          <span id="header-state-text">Running (Paper)</span>
+        </span>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="control-group" aria-label="Simulation controls">
+          <button id="btn-step-tick" type="button" class="btn btn--primary" title="Advance simulated candles by 1 bar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4" />
+              <line x1="19" y1="5" x2="19" y2="19" />
+            </svg>
+            <span data-i18n="actions.stepTick">Step +1 bar</span>
+          </button>
+          <button id="btn-auto-tick" type="button" class="btn btn--secondary" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 15" />
+            </svg>
+            <span id="auto-tick-label" data-i18n="actions.autoTickOff">Auto-tick</span>
+          </button>
+          <button id="btn-reset-demo" type="button" class="btn btn--ghost" title="Reset paper simulation to clean baseline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+            </svg>
+            <span data-i18n="actions.resetDemo">Reset</span>
+          </button>
+        </div>
+
+        <div class="control-group">
+          <div class="segmented" role="group" aria-label="Language switcher">
+            <button type="button" class="segmented__btn is-active" data-lang="en">EN</button>
+            <button type="button" class="segmented__btn" data-lang="vi">VI</button>
+          </div>
+
+          <button id="btn-theme-toggle" type="button" class="btn btn--icon" aria-label="Toggle color theme" title="Switch dark / light theme">
+            <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg id="theme-icon-moon" class="is-hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--docs">
+            <span data-i18n="actions.apiDocs">API Docs</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- Market Ticker Strip -->
+    <section class="ticker-strip" aria-label="Tracked market pairs">
+      <div id="ticker-list" class="ticker-strip__items"></div>
+      <div class="ticker-strip__meta mono">
+        <span data-i18n="meta.tick">Tick</span>: <strong id="meta-tick-count">0</strong>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <span data-i18n="meta.updated">Updated</span>: <span id="meta-server-time">--:--:-- UTC</span>
+      </div>
+    </section>
+
+    <!-- 4-Card KPI Strip -->
+    <section class="kpi-grid" aria-label="Portfolio and risk summary">
+      <article class="kpi-card">
+        <div class="kpi-card__label" data-i18n="kpi.equity">Account equity</div>
+        <div id="kpi-equity" class="kpi-card__value mono">$25,000.00</div>
+        <div id="kpi-equity-sub" class="kpi-card__sub mono">Start $25,000.00 / Peak $25,000.00</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-card__label" data-i18n="kpi.dailyPnl">Daily PnL</div>
+        <div id="kpi-daily-pnl" class="kpi-card__value mono">+$0.00</div>
+        <div id="kpi-daily-pnl-sub" class="kpi-card__sub mono">Realized $0.00 / Unrealized $0.00</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-card__label" data-i18n="kpi.drawdown">Total drawdown</div>
+        <div id="kpi-drawdown" class="kpi-card__value mono">0.00%</div>
+        <div id="kpi-drawdown-sub" class="kpi-card__sub mono">Kill switch threshold 5.00%</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-card__label" data-i18n="kpi.exposure">Open exposure &amp; approvals</div>
+        <div id="kpi-exposure" class="kpi-card__value mono">$0.00</div>
+        <div id="kpi-exposure-sub" class="kpi-card__sub mono">0 open / 0 pending review</div>
+      </article>
+    </section>
+
+    <!-- Main Asymmetric Workspace: 8-col Chart & Indicators | 4-col Risk Controls & Approval Queue -->
+    <section class="workspace-grid">
+      <!-- Left Primary Stage: Market Chart + Synchronized Indicators -->
+      <div class="panel chart-panel">
+        <div class="panel__header chart-panel__header">
+          <div class="chart-title-block">
+            <div class="symbol-tabs" id="symbol-selector" role="tablist" aria-label="Trading pair">
+              <button type="button" class="tab-pill is-active" data-symbol="BTCUSDT" role="tab" aria-selected="true">BTCUSDT</button>
+              <button type="button" class="tab-pill" data-symbol="ETHUSDT" role="tab" aria-selected="false">ETHUSDT</button>
+              <button type="button" class="tab-pill" data-symbol="SOLUSDT" role="tab" aria-selected="false">SOLUSDT</button>
+            </div>
+            <div class="timeframe-tabs" id="timeframe-selector" role="tablist" aria-label="Timeframe">
+              <button type="button" class="tf-btn is-active" data-tf="15m" role="tab" aria-selected="true">15m</button>
+              <button type="button" class="tf-btn" data-tf="1h" role="tab" aria-selected="false">1h</button>
+              <button type="button" class="tf-btn" data-tf="4h" role="tab" aria-selected="false">4h</button>
+            </div>
+          </div>
+
+          <div class="signal-chip-wrap">
+            <span class="signal-chip-label" data-i18n="chart.strategySignal">Strategy signal</span>
+            <span id="chart-signal-badge" class="badge badge--neutral mono">HOLD</span>
+          </div>
+        </div>
+
+        <!-- Live Crosshair / Latest Candle Readout Bar -->
+        <div class="ohlcv-bar mono" id="ohlcv-readout">
+          <span class="ohlcv-item"><span class="ohlcv-key">O</span> <span id="ro-open">--</span></span>
+          <span class="ohlcv-item"><span class="ohlcv-key">H</span> <span id="ro-high">--</span></span>
+          <span class="ohlcv-item"><span class="ohlcv-key">L</span> <span id="ro-low">--</span></span>
+          <span class="ohlcv-item"><span class="ohlcv-key">C</span> <span id="ro-close">--</span></span>
+          <span class="ohlcv-item"><span class="ohlcv-key ohlcv-key--ema20">EMA20</span> <span id="ro-ema20">--</span></span>
+          <span class="ohlcv-item"><span class="ohlcv-key ohlcv-key--ema50">EMA50</span> <span id="ro-ema50">--</span></span>
+          <span class="ohlcv-item"><span class="ohlcv-key ohlcv-key--rsi">RSI14</span> <span id="ro-rsi14">--</span></span>
+          <span class="ohlcv-item"><span class="ohlcv-key">ATR14</span> <span id="ro-atr14">--</span></span>
+        </div>
+
+        <!-- Primary Candlestick + EMA Overlay Canvas -->
+        <div class="chart-stage" id="price-chart-wrap">
+          <canvas id="price-chart-canvas" aria-label="Candlestick price chart with EMA 20 and EMA 50 overlays"></canvas>
+        </div>
+
+        <!-- Synchronized RSI(14) & ATR(14) Indicator Strip -->
+        <div class="indicator-strip-header">
+          <span class="indicator-strip-title" data-i18n="chart.oscillatorTitle">Momentum &amp; volatility strip — RSI(14) &amp; ATR(14)</span>
+          <div class="legend-inline">
+            <span class="legend-item"><i class="swatch swatch--rsi"></i><span data-i18n="chart.rsiLegend">RSI(14) [50–68 entry zone]</span></span>
+            <span class="legend-item"><i class="swatch swatch--atr"></i><span data-i18n="chart.atrLegend">ATR(14)</span></span>
+          </div>
+        </div>
+        <div class="indicator-stage" id="indicator-chart-wrap">
+          <canvas id="indicator-chart-canvas" aria-label="RSI 14 and ATR 14 indicator chart"></canvas>
+        </div>
+
+        <!-- Strategy Rule Evaluation Breakdown -->
+        <div class="signal-footer">
+          <div class="signal-footer__meta">
+            <span class="signal-footer__label" data-i18n="chart.ruleEvaluation">Deterministic rule evaluation</span>
+            <span id="chart-warmup-badge" class="mono muted-text">Warmup complete</span>
+          </div>
+          <ul id="chart-signal-reasons" class="reason-pills"></ul>
+        </div>
+      </div>
+
+      <!-- Right Column: Risk Controls + Pending Approvals -->
+      <div class="side-stack">
+        <!-- Guarded Risk & Kill-Switch Console -->
+        <section class="panel">
+          <div class="panel__header">
+            <h2 class="panel__title" data-i18n="risk.title">Risk guardrails &amp; controls</h2>
+            <span id="circuit-breaker-badge" class="badge badge--green mono">CB: CLOSED</span>
+          </div>
+
+          <div class="panel__body">
+            <!-- Hard Risk Meters -->
+            <div class="meter-list">
+              <div class="meter-item">
+                <div class="meter-item__row">
+                  <span data-i18n="risk.dailyLoss">Daily loss lock</span>
+                  <span id="meter-daily-text" class="mono">0.00% / 1.00%</span>
+                </div>
+                <div class="meter-track">
+                  <div id="meter-daily-fill" class="meter-fill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="meter-item">
+                <div class="meter-item__row">
+                  <span data-i18n="risk.totalDrawdown">Total drawdown kill switch</span>
+                  <span id="meter-dd-text" class="mono">0.00% / 5.00%</span>
+                </div>
+                <div class="meter-track">
+                  <div id="meter-dd-fill" class="meter-fill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="meter-item">
+                <div class="meter-item__row">
+                  <span data-i18n="risk.positionCap">Portfolio exposure cap</span>
+                  <span id="meter-exp-text" class="mono">0.00% / 10.00%</span>
+                </div>
+                <div class="meter-track">
+                  <div id="meter-exp-fill" class="meter-fill meter-fill--accent" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telemetry Sub-grid -->
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="telemetry-cell__label" data-i18n="risk.rateLimiter">Rate limiter</span>
+                <span id="tel-rate-limiter" class="telemetry-cell__value mono">NOMINAL</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="telemetry-cell__label" data-i18n="risk.reconciliation">Reconciliation</span>
+                <span id="tel-reconcile" class="telemetry-cell__value mono">CLEAN</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="telemetry-cell__label" data-i18n="risk.spotOnly">Spot constraint</span>
+                <span class="telemetry-cell__value mono" data-i18n="risk.noLeverage">1x Long only</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="telemetry-cell__label" data-i18n="risk.humanGate">Approval gate</span>
+                <span class="telemetry-cell__value mono" data-i18n="risk.required">Required</span>
+              </div>
+            </div>
+
+            <!-- Operator Control Buttons -->
+            <div class="control-actions">
+              <button id="btn-pause-resume" type="button" class="btn btn--secondary btn--full">
+                <span id="pause-resume-label" data-i18n="controls.pauseBot">Pause bot</span>
+              </button>
+              <button id="btn-reconcile" type="button" class="btn btn--ghost btn--full" data-i18n="controls.runReconcile">
+                Run reconciliation
+              </button>
+              <button id="btn-kill-switch" type="button" class="btn btn--danger btn--full">
+                <span id="kill-switch-label" data-i18n="controls.engageKillSwitch">Engage kill switch</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Human-in-the-Loop Pending Proposal Approval Queue -->
+        <section class="panel">
+          <div class="panel__header">
+            <h2 class="panel__title" data-i18n="proposals.queueTitle">Operator approval queue</h2>
+            <span id="pending-count-pill" class="count-tag mono">0</span>
+          </div>
+          <div id="pending-proposals-list" class="panel__body proposal-queue"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Bottom Tabbed Operational Blotter & Audit Console -->
+    <section class="panel ops-panel">
+      <div class="ops-tabs" role="tablist" aria-label="Operational views">
+        <button type="button" class="ops-tab is-active" data-tab="blotter" role="tab" aria-selected="true" data-i18n="tabs.blotter">
+          Positions &amp; order blotter
+        </button>
+        <button type="button" class="ops-tab" data-tab="reviews" role="tab" aria-selected="false" data-i18n="tabs.reviews">
+          AI trade reviewer
+        </button>
+        <button type="button" class="ops-tab" data-tab="policy" role="tab" aria-selected="false" data-i18n="tabs.policy">
+          Risk policy &amp; reconciliation
+        </button>
+        <button type="button" class="ops-tab" data-tab="audit" role="tab" aria-selected="false" data-i18n="tabs.audit">
+          Audit feed &amp; alerts
+        </button>
+      </div>
+
+      <!-- Tab 1: Positions & Order Blotter -->
+      <div id="tab-blotter" class="ops-pane is-active" role="tabpanel">
+        <div class="sub-section">
+          <h3 class="sub-heading" data-i18n="blotter.positionsTitle">Simulated spot positions</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="cols.symbol">Symbol</th>
+                  <th data-i18n="cols.status">Status</th>
+                  <th class="num" data-i18n="cols.quantity">Quantity</th>
+                  <th class="num" data-i18n="cols.entryPrice">Entry</th>
+                  <th class="num" data-i18n="cols.markPrice">Mark</th>
+                  <th class="num" data-i18n="cols.stopTarget">Stop / Target</th>
+                  <th class="num" data-i18n="cols.pnl">PnL (USD)</th>
+                </tr>
+              </thead>
+              <tbody id="positions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <h3 class="sub-heading" data-i18n="blotter.intentsTitle">Execution intents &amp; state machine</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="cols.clientOrderId">Client order ID</th>
+                  <th data-i18n="cols.symbol">Symbol</th>
+                  <th data-i18n="cols.sideType">Side / Type</th>
+                  <th class="num" data-i18n="cols.quantity">Quantity</th>
+                  <th class="num" data-i18n="cols.price">Price</th>
+                  <th data-i18n="cols.state">State</th>
+                  <th data-i18n="cols.reconciliation">Reconciliation</th>
+                  <th data-i18n="cols.time">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="intents-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: AI Trade Reviewer -->
+      <div id="tab-reviews" class="ops-pane" role="tabpanel">
+        <div class="review-policy-strip">
+          <span class="policy-fact" data-i18n="reviews.factFailClosed">Fail-closed policy: errors or low confidence automatically default to HOLD</span>
+          <span class="policy-fact mono" id="review-threshold-fact">Min confidence: 0.65</span>
+          <span class="policy-fact" data-i18n="reviews.factNoKeys">Isolated: AI reviewer has zero exchange credentials and cannot override Risk Engine</span>
+        </div>
+        <div id="reviews-grid" class="reviews-grid"></div>
+      </div>
+
+      <!-- Tab 3: Risk Policy & Reconciliation -->
+      <div id="tab-policy" class="ops-pane" role="tabpanel">
+        <div class="policy-split">
+          <div>
+            <h3 class="sub-heading" data-i18n="policy.limitsTitle">Hard-coded deterministic risk parameters</h3>
+            <div id="policy-kv-grid" class="policy-kv-grid"></div>
+          </div>
+          <div>
+            <h3 class="sub-heading" data-i18n="policy.reconcileTitle">Ledger reconciliation balances</h3>
+            <div id="reconcile-summary-box" class="reconcile-box"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="cols.asset">Asset</th>
+                    <th class="num" data-i18n="cols.freeBalance">Free</th>
+                    <th class="num" data-i18n="cols.lockedBalance">Locked</th>
+                    <th data-i18n="cols.ledgerStatus">Ledger match</th>
+                  </tr>
+                </thead>
+                <tbody id="reconcile-balances-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Audit Feed & Alerts -->
+      <div id="tab-audit" class="ops-pane" role="tabpanel">
+        <div class="audit-split">
+          <div>
+            <h3 class="sub-heading" data-i18n="audit.feedTitle">Execution &amp; operator audit log</h3>
+            <ul id="audit-feed-list" class="audit-list"></ul>
+          </div>
+          <div>
+            <h3 class="sub-heading" data-i18n="audit.alertsTitle">System alerts</h3>
+            <ul id="alerts-list" class="alert-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explicit Financial & Risk Disclosure Footer -->
+    <footer class="risk-footer">
+      <div class="risk-footer__content">
+        <strong data-i18n="disclaimer.title">Risk &amp; Safety Notice</strong>
+        <p data-i18n="disclaimer.body">
+          This open-source software is provided for educational, research, and controlled testnet or paper simulation workflows. Cryptocurrency markets carry substantial risk of capital loss. Live trading is disabled by default and requires explicit environment configuration and risk verification. Nothing shown in Paper Simulation Mode represents live execution results or financial advice.
+        </p>
+      </div>
+      <div class="risk-footer__meta mono">
+        <span>MIT License</span>
+        <span>v1.0.0</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Kill Switch Reset 2-Step Confirmation Modal -->
+  <div id="kill-reset-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__backdrop" id="modal-backdrop"></div>
+    <div class="modal__card">
+      <div class="modal__header">
+        <h2 id="modal-title" class="modal__title" data-i18n="modal.killResetTitle">Reset persistent kill switch</h2>
+        <button id="modal-close-btn" type="button" class="btn btn--icon" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <p class="modal__desc" data-i18n="modal.killResetDesc">
+          Resetting the kill switch re-enables trade proposal approvals. Verify portfolio balances and reconciliation status before proceeding.
+        </p>
+        <label class="field-label" for="kill-reset-reason" data-i18n="modal.reasonLabel">Audit reason</label>
+        <input id="kill-reset-reason" type="text" class="field-input" value="Operator verified balances and risk state" />
+
+        <label class="field-label" for="kill-reset-phrase" data-i18n="modal.phraseLabel">Type exact confirmation phrase: I CONFIRM RESET</label>
+        <input id="kill-reset-phrase" type="text" class="field-input mono" placeholder="I CONFIRM RESET" autocomplete="off" />
+        <p id="modal-error" class="modal__error is-hidden" role="alert"></p>
+      </div>
+      <div class="modal__footer">
+        <button id="modal-cancel-btn" type="button" class="btn btn--ghost" data-i18n="modal.cancel">Cancel</button>
+        <button id="modal-confirm-btn" type="button" class="btn btn--danger" data-i18n="modal.confirmReset">Confirm reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/chart.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

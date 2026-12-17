@@ -67,7 +67,7 @@ class ProposalApprovalService:
         )
         
         if terms_changed:
-            proposal.status = "SUPERSEDED"
+            proposal.status = "SUPERSEDED"  # type: ignore[assignment]
             
             decision = RiskDecision(
                 reviewed_signal_id=proposal.reviewed_signal_id,

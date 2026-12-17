@@ -1,11 +1,13 @@
 import ast
 import os
+
 import pytest
+
 
 def test_no_create_or_cancel_order_in_gateway():
     gateway_path = os.path.join(os.path.dirname(__file__), "../../app/execution/gateway.py")
     
-    with open(gateway_path, "r", encoding="utf-8") as f:
+    with open(gateway_path, encoding="utf-8") as f:
         tree = ast.parse(f.read())
         
     for node in ast.walk(tree):

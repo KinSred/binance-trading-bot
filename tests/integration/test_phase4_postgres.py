@@ -106,7 +106,7 @@ async def test_rollover_does_not_reset_kill_switch(engine_and_session):
         # Trigger rollover (e.g., getting a new daily state)
         daily_service = DailyRiskTracker(session)
         # Pretend it's a new day
-        state = await daily_service.get_or_create_daily_state("acc1", "binance")
+        await daily_service.get_or_create_daily_state("acc1", "binance")
         await session.commit()
         
     async with session_maker() as session:

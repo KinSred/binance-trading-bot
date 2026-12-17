@@ -1,24 +1,24 @@
 import uuid
-import urllib.parse
+from datetime import UTC, datetime
 from decimal import Decimal
-from datetime import datetime, timezone
 
 import pytest
 
 from app.config.settings import Settings
 from app.execution.filters import (
-    LotSizeFilter,
-    NotionalFilter,
-    PriceFilter,
-    SymbolFilters,
-    PercentPriceFilter,
-    MaxPositionFilter,
     AccountPositionContext,
     DynamicPriceReference,
+    LotSizeFilter,
+    MaxPositionFilter,
+    NotionalFilter,
+    PercentPriceFilter,
+    PriceFilter,
+    SymbolFilters,
 )
 from app.execution.preflight import PreflightValidator
 from app.models.bot import BotState
 from app.models.trading_workflow import ProposalApproval, TradeProposal
+
 
 @pytest.fixture
 def valid_filters():
@@ -73,7 +73,7 @@ def dyn_ref():
         symbol="BTCUSDT",
         reference_price=Decimal("50000.00"),
         weighted_average_price=Decimal("50000.00"),
-        captured_at=datetime.now(timezone.utc),
+        captured_at=datetime.now(UTC),
         source="TEST"
     )
 
@@ -84,7 +84,7 @@ def acc_pos():
         free_base_balance=Decimal("1.0"),
         locked_base_balance=Decimal("0.0"),
         open_buy_quantity=Decimal("0.0"),
-        captured_at=datetime.now(timezone.utc)
+        captured_at=datetime.now(UTC)
     )
     
 def test_preflight_valid(default_settings, valid_filters, base_proposal, base_approval, dyn_ref, acc_pos):
@@ -131,6 +131,20 @@ def test_preflight_missing_credentials(default_settings, valid_filters, base_pro
     validator = PreflightValidator()
     result = validator.validate(
         MockSettings(), None, None, base_proposal, base_approval, valid_filters, None, "c1"
+    )
+    assert result["is_valid"] is False
+    assert result["reason_code"] == "MISSING_CREDENTIALS"
+
+
+def test_preflight_empty_secret_str_credentials(valid_filters, base_proposal, base_approval):
+    empty_settings = Settings(
+        execution_mode="VALIDATION_ONLY",
+        binance_api_key="",
+        binance_api_secret="",
+    )
+    validator = PreflightValidator()
+    result = validator.validate(
+        empty_settings, None, None, base_proposal, base_approval, valid_filters, None, "c1"
     )
     assert result["is_valid"] is False
     assert result["reason_code"] == "MISSING_CREDENTIALS"

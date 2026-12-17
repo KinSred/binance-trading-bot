@@ -1,6 +1,7 @@
 from app.db.base import Base
 from app.models.ai import AIReview
-from app.models.bot import BotState, DailyRiskState, KillSwitchEvent
+from app.models.bot import BotState, DailyRiskState, KillSwitchEvent, KillSwitchState
+from app.models.gap import GapRepairRequest
 from app.models.market import Candle, MarketSnapshot
 from app.models.order import Fill, Order, OrderEvent, Position
 from app.models.outbox import OutboxEvent
@@ -11,16 +12,16 @@ from app.models.risk import (
     RiskDecision,
 )
 from app.models.strategy import StrategyCandidate
-from app.models.system import AuditEvent, BalanceSnapshot, SystemAlert
+from app.models.system import AuditEvent, BalanceSnapshot, IdempotencyKey, SystemAlert
 from app.models.trading_workflow import ExecutionIntent, ProposalApproval, TradeProposal
 
 __all__ = [
     "Base",
     "Candle",
     "MarketSnapshot",
+    "GapRepairRequest",
     "StrategyCandidate",
     "AIReview",
-    "TradeProposal",
     "TradeProposal",
     "ProposalApproval",
     "ExecutionIntent",
@@ -31,9 +32,11 @@ __all__ = [
     "BalanceSnapshot",
     "BotState",
     "DailyRiskState",
+    "KillSwitchState",
     "KillSwitchEvent",
     "AuditEvent",
     "SystemAlert",
+    "IdempotencyKey",
     "ExchangeRuleSnapshot",
     "MarketExecutionContext",
     "PortfolioSnapshot",

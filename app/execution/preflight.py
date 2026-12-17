@@ -22,18 +22,20 @@ class PreflightValidator:
         existing_intent: Any,
         client_order_id: str,
         dynamic_price_ref: DynamicPriceReference | None = None,
-        account_position: AccountPositionContext | None = None
-    ) -> dict:
-        warnings = []
-        
+        account_position: AccountPositionContext | None = None,
+    ) -> dict[str, Any]:
+        warnings: list[str] = []
+
         # 1. Execution Mode
         if settings.execution_mode != "VALIDATION_ONLY":
             return self._fail("INVALID_EXECUTION_MODE")
-            
+
         if settings.live_trading_enabled:
             return self._fail("LIVE_TRADING_ENABLED")
-            
-        if not settings.binance_api_key or not settings.binance_api_secret:
+
+        if not self._has_secret_value(settings.binance_api_key) or not self._has_secret_value(
+            settings.binance_api_secret
+        ):
             return self._fail("MISSING_CREDENTIALS")
             
         # 2. URL validation (exact matching)
@@ -139,7 +141,15 @@ class PreflightValidator:
             "normalized_price": str(proposal.entry_price)
         }
         
-    def _fail(self, reason_code: str) -> dict:
+    @staticmethod
+    def _has_secret_value(value: Any) -> bool:
+        if not value:
+            return False
+        if hasattr(value, "get_secret_value"):
+            return bool(str(value.get_secret_value()).strip())
+        return bool(str(value).strip())
+
+    def _fail(self, reason_code: str) -> dict[str, Any]:
         return {
             "is_valid": False,
             "reason_code": reason_code,

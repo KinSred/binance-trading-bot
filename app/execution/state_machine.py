@@ -4,8 +4,8 @@ from typing import Any
 from httpx import HTTPStatusError
 from sqlalchemy import select
 
-from app.execution.gateway import BinanceSpotGateway
 from app.core.metrics import _default_metrics
+from app.execution.gateway import BinanceSpotGateway
 from app.models.outbox import OutboxEvent
 from app.models.system import AuditEvent
 from app.models.trading_workflow import ExecutionIntent
@@ -16,7 +16,7 @@ class TestOrderStateMachine:
     """
     Handles the state transitions for ExecutionIntents in Phase 5A (Validation Only).
     """
-    def __init__(self, session_maker, gateway: BinanceSpotGateway):
+    def __init__(self, session_maker: Any, gateway: BinanceSpotGateway) -> None:
         self.session_maker = session_maker
         self.gateway = gateway
         
@@ -37,7 +37,7 @@ class TestOrderStateMachine:
                 
             if intent.status != "READY_FOR_TEST_ORDER":
                 logger.warning(f"Intent {intent_id} is in state {intent.status}, expected READY_FOR_TEST_ORDER")
-                return intent.status
+                return str(intent.status)
                 
             intent.status = "TEST_ORDER_SUBMITTING"
             intent.version += 1
@@ -93,7 +93,7 @@ class TestOrderStateMachine:
             
             if not intent or intent.status != "TEST_ORDER_SUBMITTING":
                 # State was mutated concurrently or missing, shouldn't happen unless manual intervention
-                return intent.status if intent else "MISSING"
+                return str(intent.status) if intent else "MISSING"
                 
             intent.status = final_state
             intent.last_error = error_msg

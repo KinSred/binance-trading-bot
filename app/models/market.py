@@ -1,7 +1,10 @@
+import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Column, DateTime, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Column, DateTime, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
@@ -30,13 +33,6 @@ class Candle(Base):
     __table_args__ = (
         UniqueConstraint('exchange', 'symbol', 'timeframe', 'close_time', name='uq_candle_exchange_symbol_tf_close'),
     )
-
-
-import uuid
-
-from sqlalchemy import JSON, Boolean, Column, DateTime, Integer, Numeric, String, UniqueConstraint
-from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
 
 
 class MarketSnapshot(Base):

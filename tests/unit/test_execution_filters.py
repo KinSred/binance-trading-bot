@@ -1,13 +1,14 @@
 from decimal import Decimal
-import pytest
+
 from app.execution.filters import (
-    PriceFilter,
     LotSizeFilter,
+    MaxPositionFilter,
     NotionalFilter,
     PercentPriceFilter,
-    MaxPositionFilter,
+    PriceFilter,
     SymbolFilters,
 )
+
 
 def test_price_filter_parse_valid():
     raw = {

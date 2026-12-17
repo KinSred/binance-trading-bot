@@ -1,6 +1,9 @@
-import pytest
-from app.execution.reconciliation import ReconciliationService
 from unittest.mock import MagicMock
+
+import pytest
+
+from app.execution.reconciliation import ReconciliationService
+
 
 @pytest.fixture
 def service():

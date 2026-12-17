@@ -1,8 +1,9 @@
 [project]
-name = "ai-traing"
-version = "0.1.0"
-description = "AI-Powered Spot Crypto Trading Bot"
+name = "binance-trading-bot"
+version = "1.0.0"
+description = "Safety-first algorithmic trading bot & monitoring terminal for Binance Spot with deterministic risk controls, AI trade review, and zero-config paper simulation mode"
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
     "alembic==1.13.2",

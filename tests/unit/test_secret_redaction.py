@@ -1,7 +1,6 @@
-import pytest
+
 from app.config.settings import Settings
-import logging
-import io
+
 
 def test_settings_repr_redacts_secrets():
     settings = Settings(environment="development")

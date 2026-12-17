@@ -1,6 +1,8 @@
 import pytest
-from app.config.settings import Settings
 from pydantic import ValidationError
+
+from app.config.settings import Settings
+
 
 def test_default_execution_mode():
     settings = Settings(environment="development")

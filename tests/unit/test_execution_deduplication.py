@@ -1,6 +1,9 @@
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+
 from app.execution.deduplication import DeduplicationService
+
 
 def test_build_execution_report_key():
     key = DeduplicationService.build_execution_report_key("ACC", "BTCUSDT", "1", "2", "NEW", 12345)

@@ -1,13 +1,12 @@
 import asyncio
 import json
-import uuid
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
-import websockets
+import pytest
 from websockets.exceptions import ConnectionClosed
 
-from app.execution.user_data_stream_client import UserDataSubscriptionManager, AuthStrategy
+from app.execution.user_data_stream_client import AuthStrategy, UserDataSubscriptionManager
+
 
 @pytest.fixture
 def manager():
@@ -46,7 +45,7 @@ async def test_auth_strategy_rejection(manager):
 @pytest.mark.asyncio
 async def test_send_app_ping(manager):
     manager.ws = AsyncMock()
-    req_id = await manager._send_app_ping()
+    await manager._send_app_ping()
     assert manager.ws.send.called
     req = json.loads(manager.ws.send.call_args[0][0])
     assert req["method"] == "ping"

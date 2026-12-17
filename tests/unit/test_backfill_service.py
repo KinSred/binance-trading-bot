@@ -19,8 +19,8 @@ async def test_backfill_symbol_success():
     service = BackfillService(rest_client=mock_rest)
     
     # We patch repository to avoid DB calls
-    with patch("app.market_data.backfill_service.CandleRepository") as MockRepo:
-        mock_repo_instance = MockRepo.return_value
+    with patch("app.market_data.backfill_service.CandleRepository") as mock_repo:
+        mock_repo_instance = mock_repo.return_value
         mock_repo_instance.bulk_upsert_closed_candles = AsyncMock()
         
         mock_session = AsyncMock()

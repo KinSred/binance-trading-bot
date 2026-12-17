@@ -1,3 +1,5 @@
+from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +20,7 @@ class ExecutionIntentApplicationService:
         proposal_id: str,
         client_order_id: str,
         # Real implementation would pass fresh market data, rules, etc.
-        symbol_filters=None,
+        symbol_filters: Any = None,
     ) -> ExecutionIntent:
         # Load states from DB
         bot_state = (await self.session.execute(select(BotState))).scalar_one_or_none()
@@ -50,17 +52,17 @@ class ExecutionIntentApplicationService:
         )
 
         if not result["is_valid"]:
-            intent.status = "PRECHECK_FAILED"
+            intent.status = "PRECHECK_FAILED"  # type: ignore[assignment]
             intent.last_error = result["reason_code"]
-            
+
             audit = AuditEvent(
                 action="PREFLIGHT_FAILED",
                 user_id="SYSTEM",
-                details={"reason": result["reason_code"], "warnings": result.get("warnings", [])}
+                details={"reason": result["reason_code"], "warnings": result.get("warnings", [])},
             )
             self.session.add(audit)
         else:
-            intent.status = "READY_FOR_TEST_ORDER"
+            intent.status = "READY_FOR_TEST_ORDER"  # type: ignore[assignment]
             # set other fields from result normalized terms
 
         self.session.add(intent)

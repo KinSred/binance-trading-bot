@@ -10,18 +10,18 @@ from sqlalchemy.future import select
 
 from app.ai.schemas import AIReviewerOutput, AIReviewVerdict
 from app.db.base import Base
+from app.models.ai import AIReview
 from app.models.bot import BotState, DailyRiskState
 from app.models.outbox import OutboxEvent
 from app.models.risk import ExchangeRuleSnapshot, PortfolioSnapshot
 from app.models.strategy import StrategyCandidate
 from app.models.trading_workflow import ProposalApproval, TradeProposal
-
-DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
-from app.models.ai import AIReview
 from app.risk.approval_service import ProposalApprovalService
 from app.risk.engine import RiskEngine
 from app.risk.schemas import ReviewedSignalContext, RiskEvaluationResult
 from app.strategy.schemas import CandidateAction, StrategyCandidateDTO
+
+DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
 
 class MockEngine(RiskEngine):

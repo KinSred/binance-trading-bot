@@ -45,13 +45,21 @@ class RiskEngine:
         if context.portfolio.peak_equity <= 0:
             return RiskEvaluationResult(is_approved=False, rejection_reason="Invalid peak equity (<= 0)")
             
-        current_equity = context.portfolio.current_equity
-        
-        daily_loss_pct = max(Decimal("0"), (context.portfolio.starting_equity - current_equity) / context.portfolio.starting_equity * Decimal("100"))
+        starting_equity = Decimal(str(context.portfolio.starting_equity))
+        peak_equity = Decimal(str(context.portfolio.peak_equity))
+        current_equity = Decimal(str(context.portfolio.current_equity))
+
+        daily_loss_pct: Decimal = max(
+            Decimal("0"),
+            (starting_equity - current_equity) / starting_equity * Decimal("100"),
+        )
         if daily_loss_pct >= self.max_daily_loss_pct:
             return RiskEvaluationResult(is_approved=False, rejection_reason="Max daily loss exceeded (Daily Lock)")
-            
-        drawdown_pct = max(Decimal("0"), (context.portfolio.peak_equity - current_equity) / context.portfolio.peak_equity * Decimal("100"))
+
+        drawdown_pct: Decimal = max(
+            Decimal("0"),
+            (peak_equity - current_equity) / peak_equity * Decimal("100"),
+        )
         if drawdown_pct >= self.max_total_drawdown_pct:
             return RiskEvaluationResult(is_approved=False, rejection_reason="Max total drawdown exceeded (Kill Switch)")
                 

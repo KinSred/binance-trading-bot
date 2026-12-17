@@ -5,8 +5,9 @@ import json
 import logging
 import time
 import uuid
-from typing import Optional, Callable
+from collections.abc import Callable
 from enum import Enum
+from typing import Any
 
 import websockets
 
@@ -35,11 +36,11 @@ class UserDataSubscriptionManager:
         self.running = False
         self.is_ready = False
         self.reconnect_delay = 1.0
-        self._loop_task: asyncio.Task | None = None
-        
+        self._loop_task: asyncio.Task[None] | None = None
+
         self.last_message_time: float = 0.0
 
-    def _sign_payload(self, params: dict) -> str:
+    def _sign_payload(self, params: dict[str, Any]) -> str:
         # Binance WS API HMAC requires sorting params
         query_string = "&".join([f"{k}={v}" for k, v in sorted(params.items())])
         secret = self.settings.binance_api_secret.get_secret_value().encode('utf-8')
@@ -93,9 +94,16 @@ class UserDataSubscriptionManager:
         await self.ws.send(json.dumps(req))
         return req_id
 
-    async def _handle_messages(self):
+    async def _handle_messages(self) -> None:
+        if self.ws is None:
+            return
         try:
-            async for message in self.ws:
+            async for raw_message in self.ws:
+                message = (
+                    raw_message.decode("utf-8")
+                    if isinstance(raw_message, bytes)
+                    else str(raw_message)
+                )
                 self.last_message_time = time.monotonic()
                 # Handle connection-level JSON-RPC responses
                 try:
@@ -107,11 +115,11 @@ class UserDataSubscriptionManager:
                             self.is_ready = True
                             logger.info("Successfully subscribed to User Data Stream")
                             _default_metrics.increment_counter("user_stream_connections_total")
-                        
+
                         # Hand over all messages to handler (parser)
                         self.message_handler(message)
                         continue
-                        
+
                     # Handle normal user data events
                     _default_metrics.increment_counter("user_stream_events_total")
                     self.message_handler(message)
@@ -120,7 +128,7 @@ class UserDataSubscriptionManager:
         except websockets.ConnectionClosed:
             logger.warning("WebSocket connection closed by remote or timeout")
 
-    async def _connection_loop(self):
+    async def _connection_loop(self) -> None:
         while self.running:
             try:
                 self.is_ready = False
@@ -142,7 +150,7 @@ class UserDataSubscriptionManager:
                     await self._send_subscription_request()
                     
                     # Heartbeat task for application-level metrics only
-                    async def app_heartbeat():
+                    async def app_heartbeat() -> None:
                         while True:
                             await asyncio.sleep(60)
                             if self.ws and self.is_ready:
@@ -171,12 +179,12 @@ class UserDataSubscriptionManager:
             await asyncio.sleep(self.reconnect_delay)
             self.reconnect_delay = min(self.reconnect_delay * 2, 60.0)
 
-    def start(self):
+    def start(self) -> None:
         if not self.running:
             self.running = True
             self._loop_task = asyncio.create_task(self._connection_loop())
 
-    async def stop(self):
+    async def stop(self) -> None:
         self.running = False
         self.is_ready = False
         if self.ws:

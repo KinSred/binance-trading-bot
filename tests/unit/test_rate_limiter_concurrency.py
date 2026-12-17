@@ -1,7 +1,10 @@
-import pytest
 import asyncio
 import time
+
+import pytest
+
 from app.execution.rate_limiter import BinanceRateLimiter
+
 
 @pytest.mark.asyncio
 async def test_rate_limiter_blocks_concurrent_requests():

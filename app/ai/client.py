@@ -11,10 +11,10 @@ from openai import (
     RateLimitError,
 )
 
-logger = logging.getLogger(__name__)
-
 from app.ai.schemas import AIReviewerOutput
 from app.strategy.schemas import StrategyCandidateDTO
+
+logger = logging.getLogger(__name__)
 
 
 class AIReviewerClient(Protocol):
@@ -36,7 +36,7 @@ class OpenAIReviewerClient:
         max_attempts = 3
         for attempt in range(1, max_attempts + 1):
             try:
-                response = await self.client.responses.parse(
+                response = await self.client.responses.parse(  # type: ignore[attr-defined]
                     model=self.model,
                     messages=[
                         {"role": "developer", "content": "You are a quantitative trading assistant."},

@@ -19,8 +19,11 @@ class SystemClock:
 class CircuitBreakerError(Exception):
     pass
 
-class CircuitBreakerOpenException(CircuitBreakerError):
+class CircuitBreakerOpenException(CircuitBreakerError):  # noqa: N818
     pass
+
+
+CircuitBreakerOpenError = CircuitBreakerOpenException
 
 class FailureCategory(enum.Enum):
     NETWORK_ERROR = "NETWORK_ERROR"

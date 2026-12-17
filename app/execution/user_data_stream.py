@@ -1,6 +1,7 @@
 import json
 import logging
 from collections.abc import Callable
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -47,10 +48,10 @@ class UserDataStreamParser:
     Parses messages from the Binance User Data Stream.
     Does not crash on unknown events or fields.
     """
-    def __init__(self):
-        self.handlers: dict[str, Callable] = {}
-        
-    def register_handler(self, event_type: str, handler: Callable):
+    def __init__(self) -> None:
+        self.handlers: dict[str, Callable[[Any], Any]] = {}
+
+    def register_handler(self, event_type: str, handler: Callable[[Any], Any]) -> None:
         self.handlers[event_type] = handler
         
     def parse_message(self, message: str | bytes) -> None:
@@ -70,6 +71,7 @@ class UserDataStreamParser:
                 logger.debug(f"Unhandled user data stream event type: {event_type}")
                 return
                 
+            event: OutboundAccountPosition | BalanceUpdate | ExecutionReport
             if event_type == "outboundAccountPosition":
                 event = OutboundAccountPosition(**data)
             elif event_type == "balanceUpdate":

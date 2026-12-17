@@ -1,7 +1,7 @@
 import logging
 from decimal import Decimal
+from typing import Any
 
-from typing import Any, Dict, List
 from app.core.metrics import _default_metrics
 
 logger = logging.getLogger(__name__)
@@ -34,7 +34,7 @@ class ReconciliationService:
         return orphans
 
     def detect_missing_local_record(self, exchange_orders: list[dict[str, Any]], local_intents: list[Any]) -> list[Any]:
-        missing = []
+        missing: list[Any] = []
         exchange_cids = {order.get("clientOrderId") for order in exchange_orders if order.get("clientOrderId")}
         
         for intent in local_intents:
@@ -71,13 +71,13 @@ class ReconciliationService:
             
         return mismatches
 
-    def reconcile_account(self, account_data: Dict[str, Any], local_data: Dict[str, Any]) -> None:
+    def reconcile_account(self, account_data: dict[str, Any], local_data: dict[str, Any]) -> None:
         """Entrypoint for full account reconciliation."""
         _default_metrics.increment_counter("reconciliation_runs_total", {"target": "account"})
         exchange_balances = account_data.get("balances", [])
         self.reconcile_balances(exchange_balances, local_data.get("balances", {}))
-        
-    def reconcile_open_orders(self, exchange_orders: List[Dict[str, Any]], local_intents: List[Any]) -> None:
+
+    def reconcile_open_orders(self, exchange_orders: list[dict[str, Any]], local_intents: list[Any]) -> None:
         """Entrypoint for full order reconciliation."""
         _default_metrics.increment_counter("reconciliation_runs_total", {"target": "orders"})
         self.detect_orphan_exchange_order(exchange_orders, local_intents)
@@ -87,4 +87,4 @@ class ReconciliationService:
         """Verify an individual order matches precisely."""
         if not exchange_order or not local_intent:
             return False
-        return exchange_order.get("clientOrderId") == local_intent.client_order_id
+        return bool(exchange_order.get("clientOrderId") == local_intent.client_order_id)

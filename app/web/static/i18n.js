@@ -1,0 +1,501 @@
+/* Bilingual EN / VI dictionary with instant switching and localStorage persistence. */
+(function (global) {
+  const STORAGE_KEY = "btb_locale";
+
+  const MESSAGES = {
+    en: {
+      pageTitle: "Binance Trading Bot — Control & Risk Terminal",
+      banner: {
+        demoTitle: "Paper Simulation Mode",
+        demoDesc: "Simulated market data and paper ledger active. Live Binance order routing is locked off by default.",
+        liveGuard: "LIVE_TRADING: OFF",
+        testnetTitle: "Testnet Validation Mode",
+        testnetDesc: "Connected in validation-only posture. Real matching-engine orders remain disabled.",
+      },
+      brand: {
+        title: "Binance Spot Bot",
+        subtitle: "Deterministic Risk & Execution Terminal",
+      },
+      states: {
+        RUNNING_PAPER: "Running (Paper)",
+        PAUSED: "Paused",
+        HALTED_KILL_SWITCH: "Kill switch engaged",
+      },
+      actions: {
+        stepTick: "Step +1 bar",
+        autoTickOff: "Auto-tick",
+        autoTickOn: "Auto-tick (3s)",
+        resetDemo: "Reset",
+        apiDocs: "API Docs",
+      },
+      meta: {
+        tick: "Tick",
+        updated: "Updated",
+      },
+      kpi: {
+        equity: "Account equity",
+        equitySub: "Start {start} / Peak {peak}",
+        dailyPnl: "Daily PnL",
+        dailyPnlSub: "Realized {realized} / Unrealized {unrealized}",
+        drawdown: "Total drawdown",
+        drawdownSub: "Kill switch threshold {limit}%",
+        exposure: "Open exposure & approvals",
+        exposureSub: "{open} open / {pending} pending review",
+      },
+      chart: {
+        strategySignal: "Strategy signal",
+        oscillatorTitle: "Momentum & volatility strip — RSI(14) & ATR(14)",
+        rsiLegend: "RSI(14) [50–68 entry zone]",
+        atrLegend: "ATR(14)",
+        ruleEvaluation: "Deterministic rule evaluation",
+        warmupReady: "Warmup complete ({n} closed bars)",
+        warmupPending: "Warmup incomplete",
+        entryLine: "ENTRY",
+        stopLine: "SL",
+        targetLine: "TP",
+      },
+      risk: {
+        title: "Risk guardrails & controls",
+        dailyLoss: "Daily loss lock",
+        totalDrawdown: "Total drawdown kill switch",
+        positionCap: "Portfolio exposure cap",
+        rateLimiter: "Rate limiter",
+        reconciliation: "Reconciliation",
+        spotOnly: "Spot constraint",
+        noLeverage: "1x Long only",
+        humanGate: "Approval gate",
+        required: "Required",
+      },
+      controls: {
+        pauseBot: "Pause bot",
+        resumeBot: "Resume bot",
+        runReconcile: "Run reconciliation",
+        engageKillSwitch: "Engage kill switch",
+        resetKillSwitch: "Reset kill switch",
+      },
+      proposals: {
+        queueTitle: "Operator approval queue",
+        empty: "No trade proposals currently waiting for operator review.",
+        entry: "Entry",
+        stopLoss: "Stop loss",
+        takeProfit: "Take profit",
+        riskBudget: "Risk / R:R",
+        aiVerdict: "AI verdict",
+        approve: "Approve",
+        reject: "Reject",
+      },
+      tabs: {
+        blotter: "Positions & order blotter",
+        reviews: "AI trade reviewer",
+        policy: "Risk policy & reconciliation",
+        audit: "Audit feed & alerts",
+      },
+      blotter: {
+        positionsTitle: "Simulated spot positions",
+        intentsTitle: "Execution intents & state machine",
+        noPositions: "No simulated positions recorded yet.",
+        noIntents: "No execution intents recorded yet.",
+      },
+      cols: {
+        symbol: "Symbol",
+        status: "Status",
+        quantity: "Quantity",
+        entryPrice: "Entry",
+        markPrice: "Mark",
+        stopTarget: "Stop / Target",
+        pnl: "PnL (USD)",
+        clientOrderId: "Client order ID",
+        sideType: "Side / Type",
+        price: "Price",
+        state: "State",
+        reconciliation: "Reconciliation",
+        time: "Timestamp",
+        asset: "Asset",
+        freeBalance: "Free",
+        lockedBalance: "Locked",
+        ledgerStatus: "Ledger match",
+      },
+      reviews: {
+        factFailClosed: "Fail-closed policy: errors or low confidence automatically default to HOLD",
+        factMinConf: "Min confidence: {min}",
+        factNoKeys: "Isolated: AI reviewer has zero exchange credentials and cannot override Risk Engine",
+        empty: "No AI review decisions recorded.",
+        confidence: "Confidence",
+        regime: "Regime",
+        latency: "Latency",
+      },
+      policy: {
+        limitsTitle: "Hard-coded deterministic risk parameters",
+        reconcileTitle: "Ledger reconciliation balances",
+        matched: "MATCHED",
+        summaryLine: "Status: {status} | Assets checked: {assets} | Orphans: {orphans} | Runs: {runs}",
+        keys: {
+          risk_per_trade_pct: "Risk per trade",
+          max_daily_loss_pct: "Max daily loss lock",
+          max_total_drawdown_pct: "Max total drawdown",
+          max_position_value_pct: "Max position value",
+          max_open_positions: "Max open positions",
+          stop_atr_multiplier: "ATR stop multiplier",
+          minimum_reward_risk: "Min reward-to-risk",
+          target_reward_risk_ratio: "Target R:R ratio",
+          max_signal_age_seconds: "Max signal age",
+          max_price_deviation_pct: "Max price deviation",
+          max_spread_pct: "Max spread",
+          ai_minimum_confidence: "AI min confidence",
+          allow_leverage: "Allow leverage",
+          allow_short: "Allow short selling",
+          human_approval_required: "Human approval required",
+          live_trading_enabled: "Live trading enabled",
+        },
+        yes: "Enabled",
+        no: "Disabled",
+      },
+      audit: {
+        feedTitle: "Execution & operator audit log",
+        alertsTitle: "System alerts",
+        resolved: "Resolved",
+        active: "Active",
+      },
+      disclaimer: {
+        title: "Risk & Safety Notice",
+        body: "This open-source software is provided for educational, research, and controlled testnet or paper simulation workflows. Cryptocurrency markets carry substantial risk of capital loss. Live trading is disabled by default and requires explicit environment configuration and risk verification. Nothing shown in Paper Simulation Mode represents live execution results or financial advice.",
+      },
+      modal: {
+        killResetTitle: "Reset persistent kill switch",
+        killResetDesc: "Resetting the kill switch re-enables trade proposal approvals. Verify portfolio balances and reconciliation status before proceeding.",
+        reasonLabel: "Audit reason",
+        phraseLabel: "Type exact confirmation phrase: I CONFIRM RESET",
+        cancel: "Cancel",
+        confirmReset: "Confirm reset",
+        phraseMismatch: "Confirmation phrase must match 'I CONFIRM RESET' exactly.",
+      },
+      enums: {
+        ENTER_LONG: "ENTER LONG",
+        HOLD: "HOLD",
+        EXIT: "EXIT",
+        OPEN: "OPEN",
+        CLOSED_TP: "CLOSED (TP)",
+        CLOSED_SL: "CLOSED (SL)",
+        PENDING_APPROVAL: "PENDING",
+        APPROVED: "APPROVED",
+        REJECTED: "REJECTED",
+        TEST_ORDER_VALIDATED: "TEST VALIDATED",
+        PRECHECK_FAILED: "PRECHECK FAILED",
+        TEST_ORDER_REJECTED: "TEST REJECTED",
+        READY_FOR_TEST_ORDER: "READY",
+        MATCHED: "MATCHED",
+        NOT_SENT: "NOT SENT",
+        CONFIRM: "CONFIRM",
+        VETO: "VETO",
+        ABSTAIN: "ABSTAIN",
+        PASSED: "PASSED",
+        BLOCKED: "BLOCKED",
+        FAILED_CLOSED: "FAIL-CLOSED",
+        CLEAN: "CLEAN",
+        DRIFT_DETECTED: "DRIFT",
+        NOMINAL: "NOMINAL",
+        COOLDOWN: "COOLDOWN",
+        BANNED: "BANNED",
+        CLOSED: "CLOSED",
+      },
+      toasts: {
+        stepDone: "Simulated market advanced to tick #{tick}",
+        resetDone: "Paper simulation reset to deterministic baseline",
+        botPaused: "Trading pipeline paused",
+        botResumed: "Trading pipeline resumed",
+        killActivated: "Persistent kill switch engaged",
+        killReset: "Kill switch reset and logged",
+        proposalApproved: "Proposal approved and paper intent validated ({cid})",
+        proposalRejected: "Proposal rejected and recorded in audit log",
+        reconcileDone: "Reconciliation completed: {status} ({assets} assets)",
+        loadError: "Failed to sync dashboard data",
+      },
+    },
+
+    vi: {
+      pageTitle: "Binance Trading Bot — Bảng Điều Khiển & Quản Trị Rủi Ro",
+      banner: {
+        demoTitle: "Chế Độ Mô Phỏng Paper",
+        demoDesc: "Dữ liệu thị trường mô phỏng và sổ cái paper đang hoạt động. Giao dịch tiền thật trên Binance mặc định luôn bị khóa.",
+        liveGuard: "GIAO_DỊCH_THẬT: TẮT",
+        testnetTitle: "Chế Độ Kiểm Thử Testnet",
+        testnetDesc: "Hệ thống ở chế độ xác thực (validation-only). Mọi lệnh khớp thực tế trên sàn đều bị vô hiệu hóa.",
+      },
+      brand: {
+        title: "Binance Spot Bot",
+        subtitle: "Bảng Điều Khiển Rủi Ro & Thực Thi Thuật Toán",
+      },
+      states: {
+        RUNNING_PAPER: "Đang chạy (Paper)",
+        PAUSED: "Đang tạm dừng",
+        HALTED_KILL_SWITCH: "Đã kích hoạt Kill Switch",
+      },
+      actions: {
+        stepTick: "Tiến +1 nến",
+        autoTickOff: "Tự động chạy",
+        autoTickOn: "Tự động (3 giây)",
+        resetDemo: "Đặt lại",
+        apiDocs: "Tài liệu API",
+      },
+      meta: {
+        tick: "Nhịp",
+        updated: "Cập nhật",
+      },
+      kpi: {
+        equity: "Tổng tài sản (Equity)",
+        equitySub: "Ban đầu {start} / Đỉnh {peak}",
+        dailyPnl: "Lãi/Lỗ trong ngày",
+        dailyPnlSub: "Đã chốt {realized} / Đang mở {unrealized}",
+        drawdown: "Mức sụt giảm (Drawdown)",
+        drawdownSub: "Ngưỡng Kill Switch {limit}%",
+        exposure: "Vị thế mở & phê duyệt",
+        exposureSub: "{open} vị thế mở / {pending} chờ duyệt",
+      },
+      chart: {
+        strategySignal: "Tín hiệu chiến lược",
+        oscillatorTitle: "Chỉ báo động lượng & biến động — RSI(14) & ATR(14)",
+        rsiLegend: "RSI(14) [vùng vào lệnh 50–68]",
+        atrLegend: "ATR(14)",
+        ruleEvaluation: "Đánh giá quy tắc tất định",
+        warmupReady: "Đủ dữ liệu khởi động ({n} nến đã đóng)",
+        warmupPending: "Chưa đủ dữ liệu khởi động",
+        entryLine: "VÀO LỆNH",
+        stopLine: "CẮT LỖ",
+        targetLine: "CHỐT LỜI",
+      },
+      risk: {
+        title: "Hàng rào rủi ro & điều khiển",
+        dailyLoss: "Khóa lỗ tối đa trong ngày",
+        totalDrawdown: "Ngưỡng sụt giảm Kill Switch",
+        positionCap: "Giới hạn tỷ trọng vị thế",
+        rateLimiter: "Giới hạn tần suất API",
+        reconciliation: "Đối soát sổ cái",
+        spotOnly: "Ràng buộc Spot",
+        noLeverage: "Chỉ Spot 1x Long",
+        humanGate: "Cổng phê duyệt",
+        required: "Bắt buộc duyệt tay",
+      },
+      controls: {
+        pauseBot: "Tạm dừng bot",
+        resumeBot: "Tiếp tục chạy",
+        runReconcile: "Chạy đối soát ngay",
+        engageKillSwitch: "Kích hoạt Kill Switch",
+        resetKillSwitch: "Gỡ bỏ Kill Switch",
+      },
+      proposals: {
+        queueTitle: "Hàng đợi phê duyệt lệnh",
+        empty: "Hiện chưa có đề xuất giao dịch nào cần người vận hành phê duyệt.",
+        entry: "Giá vào",
+        stopLoss: "Cắt lỗ (SL)",
+        takeProfit: "Chốt lời (TP)",
+        riskBudget: "Rủi ro / R:R",
+        aiVerdict: "Đánh giá AI",
+        approve: "Phê duyệt",
+        reject: "Từ chối",
+      },
+      tabs: {
+        blotter: "Vị thế & sổ lệnh thực thi",
+        reviews: "Bộ duyệt AI Reviewer",
+        policy: "Chính sách rủi ro & đối soát",
+        audit: "Nhật ký kiểm toán & cảnh báo",
+      },
+      blotter: {
+        positionsTitle: "Vị thế Spot mô phỏng",
+        intentsTitle: "Trạng thái yêu cầu thực thi (Execution Intents)",
+        noPositions: "Chưa có vị thế mô phỏng nào.",
+        noIntents: "Chưa ghi nhận yêu cầu thực thi nào.",
+      },
+      cols: {
+        symbol: "Cặp giao dịch",
+        status: "Trạng thái",
+        quantity: "Khối lượng",
+        entryPrice: "Giá vào",
+        markPrice: "Giá hiện tại",
+        stopTarget: "Cắt lỗ / Chốt lời",
+        pnl: "Lãi/Lỗ (USD)",
+        clientOrderId: "Mã lệnh nội bộ",
+        sideType: "Chiều / Loại",
+        price: "Giá",
+        state: "Trạng thái máy",
+        reconciliation: "Đối soát",
+        time: "Thời gian",
+        asset: "Tài sản",
+        freeBalance: "Khả dụng",
+        lockedBalance: "Đang khóa",
+        ledgerStatus: "Khớp sổ cái",
+      },
+      reviews: {
+        factFailClosed: "Cơ chế Fail-closed: mọi lỗi hoặc độ tin cậy thấp tự động chuyển về HOLD",
+        factMinConf: "Độ tin cậy tối thiểu: {min}",
+        factNoKeys: "Cô lập quyền hạn: AI Reviewer không có API key sàn và không thể ghi đè Risk Engine",
+        empty: "Chưa có bản ghi đánh giá từ AI.",
+        confidence: "Độ tin cậy",
+        regime: "Trạng thái thị trường",
+        latency: "Độ trễ",
+      },
+      policy: {
+        limitsTitle: "Tham số rủi ro cứng trong Risk Engine",
+        reconcileTitle: "Số dư đối soát giữa sổ cái và sàn mô phỏng",
+        matched: "KHỚP HOÀN TOÀN",
+        summaryLine: "Trạng thái: {status} | Tài sản đã kiểm: {assets} | Lệnh mồ côi: {orphans} | Lượt chạy: {runs}",
+        keys: {
+          risk_per_trade_pct: "Rủi ro tối đa mỗi lệnh",
+          max_daily_loss_pct: "Khóa lỗ tối đa theo ngày",
+          max_total_drawdown_pct: "Ngưỡng sụt giảm tổng",
+          max_position_value_pct: "Tỷ trọng vị thế tối đa",
+          max_open_positions: "Số vị thế mở tối đa",
+          stop_atr_multiplier: "Hệ số cắt lỗ theo ATR",
+          minimum_reward_risk: "Tỷ lệ R:R tối thiểu",
+          target_reward_risk_ratio: "Tỷ lệ R:R mục tiêu",
+          max_signal_age_seconds: "Tuổi tín hiệu tối đa",
+          max_price_deviation_pct: "Độ lệch giá tối đa",
+          max_spread_pct: "Chênh lệch Spread tối đa",
+          ai_minimum_confidence: "Ngưỡng tin cậy AI",
+          allow_leverage: "Cho phép đòn bẩy",
+          allow_short: "Cho phép bán khống (Short)",
+          human_approval_required: "Bắt buộc người duyệt lệnh",
+          live_trading_enabled: "Giao dịch tiền thật",
+        },
+        yes: "Bật",
+        no: "Khóa",
+      },
+      audit: {
+        feedTitle: "Nhật ký kiểm toán vận hành & thực thi",
+        alertsTitle: "Cảnh báo hệ thống",
+        resolved: "Đã xử lý",
+        active: "Đang mở",
+      },
+      disclaimer: {
+        title: "Cảnh Báo Rủi Ro & An Toàn Giao Dịch",
+        body: "Phần mềm mã nguồn mở này phục vụ mục đích nghiên cứu, học thuật và vận hành kiểm thử trên Testnet hoặc chế độ mô phỏng Paper. Thị trường tiền điện tử tiềm ẩn rủi ro mất vốn cao. Giao dịch tiền thật bị khóa mặc định và yêu cầu cấu hình môi trường rõ ràng cùng quy trình xác minh rủi ro đầy đủ. Dữ liệu trong Chế Độ Mô Phỏng Paper không phản ánh kết quả giao dịch thật và không phải lời khuyên đầu tư.",
+      },
+      modal: {
+        killResetTitle: "Xác nhận gỡ bỏ Kill Switch",
+        killResetDesc: "Gỡ bỏ Kill Switch sẽ cho phép tiếp tục phê duyệt đề xuất lệnh mới. Hãy kiểm tra lại số dư và trạng thái đối soát trước khi xác nhận.",
+        reasonLabel: "Lý do ghi nhật ký kiểm toán",
+        phraseLabel: "Nhập chính xác cụm từ xác nhận: I CONFIRM RESET",
+        cancel: "Hủy bỏ",
+        confirmReset: "Xác nhận gỡ khóa",
+        phraseMismatch: "Cụm từ xác nhận phải khớp chính xác 'I CONFIRM RESET'.",
+      },
+      enums: {
+        ENTER_LONG: "VÀO LỆNH MUA",
+        HOLD: "GIỮ / CHỜ",
+        EXIT: "THOÁT LỆNH",
+        OPEN: "ĐANG MỞ",
+        CLOSED_TP: "CHỐT LỜI (TP)",
+        CLOSED_SL: "CẮT LỖ (SL)",
+        PENDING_APPROVAL: "CHỜ DUYỆT",
+        APPROVED: "ĐÃ DUYỆT",
+        REJECTED: "ĐÃ TỪ CHỐI",
+        TEST_ORDER_VALIDATED: "ĐÃ XÁC THỰC",
+        PRECHECK_FAILED: "LỖI PREFLIGHT",
+        TEST_ORDER_REJECTED: "SÀN TỪ CHỐI",
+        READY_FOR_TEST_ORDER: "SẴN SÀNG",
+        MATCHED: "ĐÃ KHỚP",
+        NOT_SENT: "CHƯA GỬI",
+        CONFIRM: "XÁC NHẬN",
+        VETO: "PHỦ QUYẾT",
+        ABSTAIN: "TỪ CHỐI ĐÁNH GIÁ",
+        PASSED: "ĐẠT NGƯỠNG",
+        BLOCKED: "BỊ CHẶN",
+        FAILED_CLOSED: "KHÓA AN TOÀN",
+        CLEAN: "KHỚP SẠCH",
+        DRIFT_DETECTED: "LỆCH DỮ LIỆU",
+        NOMINAL: "ỔN ĐỊNH",
+        COOLDOWN: "GIÃN CÁCH",
+        BANNED: "BỊ KHÓA IP",
+        CLOSED: "ĐÓNG (AN TOÀN)",
+      },
+      toasts: {
+        stepDone: "Đã tiến thị trường mô phỏng tới nhịp #{tick}",
+        resetDone: "Đã đặt lại trạng thái mô phỏng về mốc chuẩn ban đầu",
+        botPaused: "Đã tạm dừng luồng giao dịch của bot",
+        botResumed: "Đã khôi phục luồng giao dịch của bot",
+        killActivated: "Đã kích hoạt Kill Switch khẩn cấp",
+        killReset: "Đã gỡ bỏ Kill Switch và ghi nhật ký kiểm toán",
+        proposalApproved: "Đã phê duyệt đề xuất và xác thực lệnh mô phỏng ({cid})",
+        proposalRejected: "Đã từ chối đề xuất và lưu vào nhật ký kiểm toán",
+        reconcileDone: "Đối soát hoàn tất: {status} ({assets} tài sản)",
+        loadError: "Không thể đồng bộ dữ liệu bảng điều khiển",
+      },
+    },
+  };
+
+  function getSavedLocale() {
+    try {
+      const saved = global.localStorage.getItem(STORAGE_KEY);
+      if (saved === "vi" || saved === "en") return saved;
+    } catch (_) {
+      // Ignore storage failures in restricted contexts
+    }
+    return "en";
+  }
+
+  let currentLocale = getSavedLocale();
+
+  function resolvePath(obj, path) {
+    return path.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+  }
+
+  function t(key, vars) {
+    const table = MESSAGES[currentLocale] || MESSAGES.en;
+    let text = resolvePath(table, key);
+    if (text === undefined) {
+      text = resolvePath(MESSAGES.en, key);
+    }
+    if (typeof text !== "string") {
+      return key;
+    }
+    if (vars) {
+      return text.replace(/\{(\w+)\}/g, (_, name) => (vars[name] !== undefined ? String(vars[name]) : `{${name}}`));
+    }
+    return text;
+  }
+
+  function enumLabel(code) {
+    if (!code) return "--";
+    const key = `enums.${code}`;
+    const resolved = resolvePath(MESSAGES[currentLocale] || MESSAGES.en, key);
+    return typeof resolved === "string" ? resolved : code;
+  }
+
+  function setLocale(lang) {
+    if (lang !== "en" && lang !== "vi") return;
+    currentLocale = lang;
+    try {
+      global.localStorage.setItem(STORAGE_KEY, lang);
+    } catch (_) {
+      // Ignore storage failures
+    }
+    document.documentElement.lang = lang;
+    document.title = t("pageTitle");
+    applyStaticTranslations();
+  }
+
+  function getLocale() {
+    return currentLocale;
+  }
+
+  function applyStaticTranslations() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) {
+        el.textContent = t(key);
+      }
+    });
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      const isActive = btn.getAttribute("data-lang") === currentLocale;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+  }
+
+  global.BTB_I18N = {
+    t,
+    enumLabel,
+    setLocale,
+    getLocale,
+    applyStaticTranslations,
+  };
+})(window);

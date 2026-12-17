@@ -1,6 +1,9 @@
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+
 from app.execution.service import ExecutionIntentApplicationService
+
 
 @pytest.mark.asyncio
 async def test_create_intent_success():
@@ -20,8 +23,8 @@ async def test_create_intent_success():
     
     service = ExecutionIntentApplicationService(mock_session)
     
-    with patch("app.execution.service.PreflightValidator") as MockValidator:
-        instance = MockValidator.return_value
+    with patch("app.execution.service.PreflightValidator") as mock_validator:
+        instance = mock_validator.return_value
         instance.validate.return_value = {
             "is_valid": True,
             "intent_hash": "testhash"
@@ -47,8 +50,8 @@ async def test_create_intent_preflight_failure():
     
     service = ExecutionIntentApplicationService(mock_session)
     
-    with patch("app.execution.service.PreflightValidator") as MockValidator:
-        instance = MockValidator.return_value
+    with patch("app.execution.service.PreflightValidator") as mock_validator:
+        instance = mock_validator.return_value
         instance.validate.return_value = {
             "is_valid": False,
             "reason_code": "BOT_PAUSED",

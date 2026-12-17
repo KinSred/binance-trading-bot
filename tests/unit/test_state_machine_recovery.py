@@ -1,12 +1,10 @@
-import pytest
-import asyncio
 from unittest.mock import AsyncMock, MagicMock
-from httpx import HTTPStatusError, Request, Response
+
+import pytest
+
 from app.execution.state_machine import TestOrderStateMachine as StateMachine
 from app.models.trading_workflow import ExecutionIntent
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import text
+
 
 def create_mock_session_maker(initial_status="READY_FOR_TEST_ORDER"):
     intent = MagicMock(spec=ExecutionIntent)

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String
+from sqlalchemy.dialects.postgresql import UUID
 
 from app.db.base import Base
 
@@ -12,7 +13,7 @@ class Order(Base):
     exchange = Column(String(50), default="binance_testnet")
     exchange_order_id = Column(String(100), index=True, nullable=True)
     client_order_id = Column(String(100), unique=True, index=True, nullable=False)
-    proposal_id = Column(Integer, ForeignKey("trade_proposals.id"), nullable=True)
+    proposal_id = Column(UUID(as_uuid=True), ForeignKey("trade_proposals.id"), nullable=True)
     symbol = Column(String(20), index=True, nullable=False)
     side = Column(String(10), nullable=False)
     type = Column(String(20), nullable=False)

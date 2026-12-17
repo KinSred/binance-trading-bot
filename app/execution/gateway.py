@@ -1,13 +1,13 @@
 import logging
 import time
-from typing import Any
+from typing import Any, cast
 
 import httpx
 from pydantic import SecretStr
 
+from app.core.metrics import _default_metrics
 from app.execution.clock import ExchangeClock
 from app.execution.signer import SignedRequestService
-from app.core.metrics import _default_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -59,23 +59,23 @@ class BinanceSpotGateway:
         
         response.raise_for_status()
         data = response.json()
-        server_time = data["serverTime"]
-        
+        server_time = int(data["serverTime"])
+
         self.clock.record_sync(request_time, receive_time, server_time)
         offset = self.clock.offset_ms or 0
         _default_metrics.set_gauge("clock_offset_ms", offset)
-        
+
         return server_time
-        
+
     async def get_exchange_info(self, symbol: str | None = None) -> dict[str, Any]:
         """Fetch exchange information and filters."""
         params: dict[str, Any] = {}
         if symbol:
             params["symbol"] = symbol
-            
+
         response = await self.client.get("/api/v3/exchangeInfo", params=params)
         response.raise_for_status()
-        return response.json()
+        return cast(dict[str, Any], response.json())
         
     async def _signed_request(self, method: str, endpoint: str, params: dict[str, Any]) -> Any:
         """
@@ -114,35 +114,37 @@ class BinanceSpotGateway:
         
     async def get_account(self) -> dict[str, Any]:
         """Get current account information."""
-        return await self._signed_request("GET", "/api/v3/account", {})
-        
+        return cast(dict[str, Any], await self._signed_request("GET", "/api/v3/account", {}))
+
     async def get_open_orders(self, symbol: str | None = None) -> list[dict[str, Any]]:
         """Get all open orders on a symbol."""
         params: dict[str, Any] = {}
         if symbol:
             params["symbol"] = symbol
-        return await self._signed_request("GET", "/api/v3/openOrders", params)
-        
-    async def get_order(self, symbol: str, order_id: int | None = None, orig_client_order_id: str | None = None) -> dict[str, Any]:
+        return cast(list[dict[str, Any]], await self._signed_request("GET", "/api/v3/openOrders", params))
+
+    async def get_order(
+        self, symbol: str, order_id: int | None = None, orig_client_order_id: str | None = None
+    ) -> dict[str, Any]:
         """Check an order's status."""
         params: dict[str, Any] = {"symbol": symbol}
         if order_id:
             params["orderId"] = order_id
         if orig_client_order_id:
             params["origClientOrderId"] = orig_client_order_id
-        return await self._signed_request("GET", "/api/v3/order", params)
-        
+        return cast(dict[str, Any], await self._signed_request("GET", "/api/v3/order", params))
+
     async def get_my_trades(self, symbol: str, limit: int = 500) -> list[dict[str, Any]]:
         """Get trades for a specific account and symbol."""
         params: dict[str, Any] = {"symbol": symbol, "limit": limit}
-        return await self._signed_request("GET", "/api/v3/myTrades", params)
-        
+        return cast(list[dict[str, Any]], await self._signed_request("GET", "/api/v3/myTrades", params))
+
     async def test_new_order(self, params: dict[str, Any]) -> dict[str, Any]:
         """
         Test new order creation and signature/recvWindow long.
         Creates and validates a new order but does not send it into the matching engine.
         """
         _default_metrics.increment_counter("test_orders_total")
-        return await self._signed_request("POST", "/api/v3/order/test", params)
+        return cast(dict[str, Any], await self._signed_request("POST", "/api/v3/order/test", params))
         
 

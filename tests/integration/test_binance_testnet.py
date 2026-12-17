@@ -1,5 +1,7 @@
 import os
+
 import pytest
+
 
 @pytest.mark.binance_testnet
 @pytest.mark.skipif(not os.environ.get("TEST_BINANCE_API_KEY"), reason="No Binance Testnet credentials")

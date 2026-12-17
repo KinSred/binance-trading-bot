@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import time
-from typing import Optional
 
 from app.core.metrics import _default_metrics
 
@@ -14,12 +13,12 @@ class BinanceRateLimiter:
     and converting them into a monotonic deadline.
     Shared across REST and WS API layers.
     """
-    def __init__(self):
+    def __init__(self) -> None:
         self._cooldown_deadline_monotonic: float = 0.0
         self._ban_circuit_open: bool = False
         self._lock = asyncio.Lock()
 
-    async def wait_if_needed(self):
+    async def wait_if_needed(self) -> None:
         """
         Wait if there is an active cooldown.
         If the circuit is open (418 ban), this will raise an exception

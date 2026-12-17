@@ -1,4 +1,4 @@
-.PHONY: install lint test test-integration migrate run run-worker docker-up docker-down backtest format typecheck
+.PHONY: install lint format typecheck test test-integration check migrate makemigrations migration-check run demo run-worker docker-up docker-down
 
 install:
 	uv sync
@@ -13,10 +13,12 @@ typecheck:
 	uv run mypy app
 
 test:
-	uv run pytest tests/unit
+	uv run pytest tests/unit -ra
 
 test-integration:
-	uv run pytest tests/integration
+	uv run pytest tests/integration -ra
+
+check: lint typecheck test
 
 migrate:
 	uv run alembic upgrade head
@@ -27,17 +29,17 @@ makemigrations:
 migration-check:
 	uv run alembic check
 
+demo:
+	APP_DEMO_MODE=true uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+
 run:
-	uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+	uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 run-worker:
-	python -m app.worker
+	uv run python -m app.worker
 
 docker-up:
 	docker compose up --build -d
 
 docker-down:
 	docker compose down
-
-backtest:
-	python -m app.backtest.run

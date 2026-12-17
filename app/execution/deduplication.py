@@ -1,7 +1,8 @@
 import logging
-from sqlalchemy.ext.asyncio import AsyncSession
+
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.system import IdempotencyKey
 
 logger = logging.getLogger(__name__)

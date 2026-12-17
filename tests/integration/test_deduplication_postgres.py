@@ -1,10 +1,11 @@
-import pytest
-import os
 import asyncio
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker
+import os
+
+import pytest
 from sqlalchemy import text
-from app.models.system import IdempotencyKey
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.orm import sessionmaker
+
 from app.db.base import Base
 from app.execution.deduplication import DeduplicationService
 

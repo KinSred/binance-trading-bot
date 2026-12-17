@@ -92,15 +92,15 @@ class SymbolFilters(BaseModel):
     @classmethod
     def from_exchange_info(cls, symbol_data: dict[str, Any]) -> "SymbolFilters":
         filters = symbol_data.get("filters", [])
-        
-        parsed = {}
-        
-        def _dec(v):
+
+        parsed: dict[str, Any] = {}
+
+        def _dec(v: Any) -> Decimal | None:
             if v is None:
                 return None
             try:
                 d = Decimal(str(v))
-                return None if d == Decimal('0') else d # Zero mapping to None semantics if disabled
+                return None if d == Decimal("0") else d  # Zero mapping to None semantics if disabled
             except Exception:
                 return None
 
