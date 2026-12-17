@@ -2,9 +2,33 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Binance Trading Bot — Control &amp; Risk Terminal</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121823'/%3E%3Cpath d='M6 22l7-7 5 5 8-9M21 11h5v5' fill='none' stroke='%2360a5fa' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>EzQuant — Algorithmic Trading &amp; Risk Control Terminal</title>
+  <meta name="description" content="EzQuant (EzManager Ecosystem) — Safety-first algorithmic trading engine, Decimal risk guardrails, persistent Kill Switch, fail-closed AI Trade Reviewer, and bilingual EN/VI Paper Simulation terminal." />
+  <meta name="robots" content="noindex, nofollow" />
+  <!-- Switch to index, follow + canonical ONLY when deploying a public Paper Demo domain -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/static/brand/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/brand/favicon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/apple-touch-icon-180.png" />
+  <link rel="manifest" href="/static/brand/manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EzQuant — EzManager Ecosystem" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="vi_VN" />
+  <meta property="og:title" content="EzQuant — Algorithmic Trading &amp; Risk Control Terminal" />
+  <meta property="og:description" content="Deterministic EMA/RSI/ATR strategy engine, hard Decimal risk limits with persistent Kill Switch, fail-closed AI reviewer, and Paper Simulation dashboard." />
+  <meta property="og:image" content="/static/brand/og-card-1200x630.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="EzQuant — Safety-First Algorithmic Trading and Risk Control Terminal" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EzQuant — Algorithmic Trading &amp; Risk Control Terminal" />
+  <meta name="twitter:description" content="Zero-config Paper Simulation, Decimal Risk Engine, persistent Kill Switch, fail-closed AI Trade Reviewer, and EN/VI monitoring UI." />
+  <meta name="twitter:image" content="/static/brand/og-card-1200x630.png" />
+  <meta name="twitter:image:alt" content="EzQuant — Algorithmic Trading &amp; Risk Control Terminal" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -29,14 +53,38 @@
     <div class="container topbar__inner">
       <div class="brand">
         <span class="brand__mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 17l6-6 4 4 8-8" />
-            <path d="M17 7h4v4" />
+          <svg class="brand__svg brand__svg--dark" width="24" height="24" viewBox="0 0 128 128" fill="none">
+            <defs>
+              <linearGradient id="ezq-hdr-dark" x1="14" y1="114" x2="114" y2="14" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#CA8A04" />
+                <stop offset="52%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#FDE047" />
+              </linearGradient>
+            </defs>
+            <g stroke="url(#ezq-hdr-dark)" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M 24 66 L 24 35 Q 24 29 30 28 Q 48 25 64 16 Q 78 24 91 27" />
+              <path d="M 26.5 81 C 33 95 48 105 64 111 C 84 103 103 87 103 61" />
+              <path d="M 27 79 L 47 59 Q 52 54 57 59 L 65 67 Q 70 72 75 66 L 105 33" />
+            </g>
+          </svg>
+          <svg class="brand__svg brand__svg--light" width="24" height="24" viewBox="0 0 128 128" fill="none">
+            <defs>
+              <linearGradient id="ezq-hdr-light" x1="14" y1="114" x2="114" y2="14" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#854D0E" />
+                <stop offset="50%" stop-color="#CA8A04" />
+                <stop offset="100%" stop-color="#EAB308" />
+              </linearGradient>
+            </defs>
+            <g stroke="url(#ezq-hdr-light)" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M 24 66 L 24 35 Q 24 29 30 28 Q 48 25 64 16 Q 78 24 91 27" />
+              <path d="M 26.5 81 C 33 95 48 105 64 111 C 84 103 103 87 103 61" />
+              <path d="M 27 79 L 47 59 Q 52 54 57 59 L 65 67 Q 70 72 75 66 L 105 33" />
+            </g>
           </svg>
         </span>
         <div class="brand__text">
-          <span class="brand__title" data-i18n="brand.title">Binance Spot Bot</span>
-          <span class="brand__subtitle" data-i18n="brand.subtitle">Deterministic Risk &amp; Execution Terminal</span>
+          <span class="brand__title" data-i18n="brand.title">EzQuant</span>
+          <span class="brand__subtitle" data-i18n="brand.subtitle">Deterministic Risk &amp; Execution Terminal · Binance Spot</span>
         </div>
         <span id="header-state-badge" class="badge badge--green">
           <span class="status-dot status-dot--green" aria-hidden="true"></span>
@@ -569,6 +617,7 @@
         </p>
       </div>
       <div class="risk-footer__meta mono">
+        <span>EzQuant · EzManager</span>
         <span>MIT License</span>
         <span>v1.1.0</span>
       </div>

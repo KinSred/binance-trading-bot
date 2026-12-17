@@ -1,14 +1,15 @@
 [English](README.md) | [Tiếng Việt](README.vi.md)
 
-# Binance Algorithmic Trading Bot
+# EzQuant (trước đây là Binance Algorithmic Trading Bot)
 
-[![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-v1.1.0-1d4ed8)](CHANGELOG.md)
+[![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-v1.1.0-ca8a04)](CHANGELOG.md)
+[![Hệ sinh thái](https://img.shields.io/badge/EzManager-Ecosystem-1d4ed8)](https://ezmanager.info.vn/)
 [![Giấy phép: MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-047857)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)](app/main.py)
 [![CI](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml)
 
-Hệ thống giao dịch thuật toán, kiểm soát rủi ro, phòng kiểm thử lịch sử (Backtesting Lab) và bảng điều khiển giám sát ưu tiên an toàn dành cho Binance Spot.
+Hệ thống giao dịch thuật toán, kiểm soát rủi ro, phòng kiểm thử lịch sử (Backtesting Lab) và bảng điều khiển giám sát ưu tiên an toàn, tương thích Binance Spot (thuộc hệ sinh thái [EzManager](https://ezmanager.info.vn/)).
 
 Bạn có thể chạy ngay ở Chế Độ Mô Phỏng Paper không cần cấu hình (`APP_DEMO_MODE=true`) hoặc kết nối PostgreSQL 15 và Redis 7 qua tầng điều khiển hợp nhất. Dự án kết hợp bộ chiến lược EMA/RSI/ATR tùy chỉnh tham số, giới hạn rủi ro cứng bằng kiểu `Decimal`, bộ AI đánh giá lệnh xuất cấu trúc fail-closed trên OpenAI SDK, phân quyền RBAC cấp máy chủ, chỉ số Prometheus, luồng cập nhật SSE, cảnh báo webhook và bảng điều khiển web song ngữ (`EN | VI`) phục vụ trực tiếp từ FastAPI. Định tuyến đặt lệnh tiền thật mặc định luôn bị khóa (`LIVE_TRADING_ENABLED=false`, `EXECUTION_MODE=DISABLED`).
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="EzQuant">
+  <g stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M 24 66 L 24 35 Q 24 29 30 28 Q 48 25 64 16 Q 78 24 91 27" />
+    <path d="M 26.5 81 C 33 95 48 105 64 111 C 84 103 103 87 103 61" />
+    <path d="M 27 79 L 47 59 Q 52 54 57 59 L 65 67 Q 70 72 75 66 L 105 33" />
+  </g>
+</svg>

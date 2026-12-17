@@ -28,10 +28,11 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=__version__,
         description=(
-            "Safety-first algorithmic trading bot & monitoring terminal for Binance Spot. "
-            "Includes deterministic EMA/RSI/ATR strategy engine, strategy registry, historical "
-            "backtesting engine, hard risk guardrails, fail-closed AI trade review, human-in-the-loop "
-            "proposal approvals, SSE telemetry stream, Prometheus metrics, and zero-config paper simulation."
+            "EzQuant (EzManager Ecosystem) — Safety-first algorithmic trading engine & risk control "
+            "terminal compatible with Binance Spot. Includes deterministic EMA/RSI/ATR strategy engine, "
+            "strategy registry, historical backtesting engine, hard Decimal risk guardrails, fail-closed "
+            "AI trade review, human-in-the-loop proposal approvals, SSE telemetry stream, Prometheus metrics, "
+            "and zero-config paper simulation."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
@@ -101,17 +102,28 @@ def create_app() -> FastAPI:
 
     @application.get("/favicon.ico", include_in_schema=False)
     async def favicon() -> Response:
-        svg = (
-            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
-            "<rect width='32' height='32' rx='8' fill='#121823'/>"
-            "<path d='M6 22l7-7 5 5 8-9M21 11h5v5' fill='none' stroke='#60a5fa' "
-            "stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>"
-            "</svg>"
-        )
+        ico_path = STATIC_DIR / "brand" / "favicon.ico"
+        if ico_path.exists():
+            return FileResponse(
+                str(ico_path),
+                media_type="image/x-icon",
+                headers={"Cache-Control": "public, max-age=86400"},
+            )
+        svg_path = STATIC_DIR / "brand" / "app-icon.svg"
+        if svg_path.exists():
+            return FileResponse(
+                str(svg_path),
+                media_type="image/svg+xml",
+                headers={"Cache-Control": "public, max-age=86400"},
+            )
+        return Response(status_code=404)
+
+    @application.get("/robots.txt", include_in_schema=False)
+    async def robots_txt() -> Response:
         return Response(
-            content=svg,
-            media_type="image/svg+xml",
-            headers={"Cache-Control": "public, max-age=86400"},
+            content="User-agent: *\nDisallow: /\n",
+            media_type="text/plain; charset=utf-8",
+            headers={"Cache-Control": "public, max-age=3600"},
         )
 
     @application.get("/", include_in_schema=False, response_model=None)

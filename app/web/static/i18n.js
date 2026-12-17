@@ -1,10 +1,11 @@
 /* Bilingual EN / VI dictionary with instant switching and localStorage persistence. */
 (function (global) {
-  const STORAGE_KEY = "btb_locale";
+  const STORAGE_KEY = "ezquant_locale";
+  const LEGACY_STORAGE_KEY = "btb_locale";
 
   const MESSAGES = {
     en: {
-      pageTitle: "Binance Trading Bot — Control & Risk Terminal",
+      pageTitle: "EzQuant — Algorithmic Trading & Risk Control Terminal",
       banner: {
         demoTitle: "Paper Simulation Mode",
         demoDesc: "Simulated market data and paper ledger active. Live Binance order routing is locked off by default.",
@@ -13,8 +14,8 @@
         testnetDesc: "Connected in validation-only posture. Real matching-engine orders remain disabled.",
       },
       brand: {
-        title: "Binance Spot Bot",
-        subtitle: "Deterministic Risk & Execution Terminal",
+        title: "EzQuant",
+        subtitle: "Deterministic Risk & Execution Terminal · Binance Spot",
       },
       states: {
         RUNNING_PAPER: "Running (Paper)",
@@ -269,7 +270,7 @@
     },
 
     vi: {
-      pageTitle: "Binance Trading Bot — Bảng Điều Khiển & Quản Trị Rủi Ro",
+      pageTitle: "EzQuant — Bảng Điều Khiển Giao Dịch Thuật Toán & Rủi Ro",
       banner: {
         demoTitle: "Chế Độ Mô Phỏng Paper",
         demoDesc: "Dữ liệu thị trường mô phỏng và sổ cái paper đang hoạt động. Giao dịch tiền thật trên Binance mặc định luôn bị khóa.",
@@ -278,8 +279,8 @@
         testnetDesc: "Hệ thống ở chế độ xác thực (validation-only). Mọi lệnh khớp thực tế trên sàn đều bị vô hiệu hóa.",
       },
       brand: {
-        title: "Binance Spot Bot",
-        subtitle: "Bảng Điều Khiển Rủi Ro & Thực Thi Thuật Toán",
+        title: "EzQuant",
+        subtitle: "Bảng Điều Khiển Rủi Ro & Thuật Toán · Tương thích Binance Spot",
       },
       states: {
         RUNNING_PAPER: "Đang chạy (Paper)",
@@ -536,7 +537,9 @@
 
   function getSavedLocale() {
     try {
-      const saved = global.localStorage.getItem(STORAGE_KEY);
+      const saved =
+        global.localStorage.getItem(STORAGE_KEY) ||
+        global.localStorage.getItem(LEGACY_STORAGE_KEY);
       if (saved === "vi" || saved === "en") return saved;
     } catch (_) {
       // Ignore storage failures in restricted contexts

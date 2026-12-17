@@ -269,13 +269,29 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  background-color: var(--bg-raised);
-  border: 1px solid var(--border-strong);
-  color: var(--accent-text);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: rgba(250, 204, 21, 0.08);
+  border: 1px solid rgba(250, 204, 21, 0.28);
   flex-shrink: 0;
+}
+
+[data-theme="light"] .brand__mark {
+  background-color: rgba(202, 138, 4, 0.08);
+  border-color: rgba(202, 138, 4, 0.26);
+}
+
+.brand__svg--light {
+  display: none;
+}
+
+[data-theme="light"] .brand__svg--dark {
+  display: none;
+}
+
+[data-theme="light"] .brand__svg--light {
+  display: block;
 }
 
 .brand__text {
@@ -284,10 +300,11 @@ select:focus-visible {
 }
 
 .brand__title {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .brand__subtitle {

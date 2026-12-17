@@ -1,14 +1,15 @@
 [English](README.md) | [Tiếng Việt](README.vi.md)
 
-# Binance Algorithmic Trading Bot
+# EzQuant (formerly Binance Algorithmic Trading Bot)
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-1d4ed8)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.1.0-ca8a04)](CHANGELOG.md)
+[![Ecosystem](https://img.shields.io/badge/EzManager-Ecosystem-1d4ed8)](https://ezmanager.info.vn/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-047857)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)](app/main.py)
 [![CI](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/KinSred/binance-trading-bot/actions/workflows/ci.yml)
 
-Safety-first algorithmic trading engine, risk controller, historical backtesting lab, and monitoring terminal for Binance Spot.
+Safety-first algorithmic trading engine, risk controller, historical backtesting lab, and monitoring terminal compatible with Binance Spot (part of the [EzManager](https://ezmanager.info.vn/) ecosystem).
 
 Run it immediately in zero-config Paper Simulation Mode (`APP_DEMO_MODE=true`) or connect it to PostgreSQL 15 and Redis 7 through the unified control backend. The system combines configurable EMA/RSI/ATR strategy rules, hard Python `Decimal` risk guardrails, a fail-closed OpenAI structured-output reviewer, server-side scoped RBAC approvals, Prometheus metrics, SSE live updates, outbound webhook alerts, and a built-in bilingual (`EN | VI`) web dashboard served directly from FastAPI. Live order routing stays locked off by default (`LIVE_TRADING_ENABLED=false`, `EXECUTION_MODE=DISABLED`).
 

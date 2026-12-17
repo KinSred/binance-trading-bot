@@ -42,7 +42,10 @@ def test_web_dashboard_html_static_assets_and_openapi(client: TestClient):
         resp = client.get(route)
         assert resp.status_code == 200
         assert "text/html" in resp.headers["content-type"]
-        assert "Binance Trading Bot" in resp.text
+        assert "EzQuant" in resp.text
+        assert 'property="og:image"' in resp.text
+        assert 'name="twitter:card"' in resp.text
+        assert 'rel="manifest"' in resp.text
         assert 'data-lang="vi"' in resp.text
         assert 'data-lang="en"' in resp.text
         assert "price-chart-canvas" in resp.text
@@ -54,12 +57,24 @@ def test_web_dashboard_html_static_assets_and_openapi(client: TestClient):
 
     fav_resp = client.get("/favicon.ico")
     assert fav_resp.status_code == 200
-    assert "image/svg+xml" in fav_resp.headers["content-type"]
+    assert (
+        "image/x-icon" in fav_resp.headers["content-type"]
+        or "image/vnd.microsoft.icon" in fav_resp.headers["content-type"]
+    )
+    assert client.get("/robots.txt").status_code == 200
 
-    for asset in ("/static/styles.css", "/static/i18n.js", "/static/chart.js", "/static/app.js"):
+    for asset in (
+        "/static/styles.css",
+        "/static/i18n.js",
+        "/static/chart.js",
+        "/static/app.js",
+        "/static/brand/app-icon.svg",
+        "/static/brand/manifest.webmanifest",
+        "/static/brand/og-card-1200x630.png",
+    ):
         resp = client.get(asset)
         assert resp.status_code == 200
-        assert len(resp.text) > 100
+        assert len(resp.content) > 100
 
     # Ensure Windows-safe Vietnamese typography rule is respected (no Georgia/Helvetica Neue first)
     css = client.get("/static/styles.css").text
