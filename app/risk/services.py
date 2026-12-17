@@ -162,8 +162,13 @@ class ApplicationRiskService:
         eval_result = self.engine.evaluate(context)
         
         # 2. Persist Risk Decision
+        resolved_review_id = (
+            context.reviewed_signal_id
+            if context.reviewed_signal_id is not None
+            else (context.ai_output.id if hasattr(context.ai_output, "id") else uuid.uuid4())
+        )
         decision = RiskDecision(
-            reviewed_signal_id=context.ai_output.id if hasattr(context.ai_output, "id") else uuid.uuid4(), # Need review id
+            reviewed_signal_id=resolved_review_id,
             portfolio_snapshot_id=context.portfolio.id,
             exchange_rule_snapshot_id=context.exchange_rules.id,
             market_execution_context_hash=context.market_context.context_hash,

@@ -376,5 +376,209 @@
     }
   }
 
+  class EquityCurveChart {
+    constructor(canvas, onHoverCallback) {
+      this.canvas = canvas;
+      this.onHover = onHoverCallback;
+      this.points = [];
+      this.initialEquity = 0;
+      this.hoverIndex = null;
+
+      if (this.canvas) {
+        this._bindEvents();
+        this._observeResize();
+      }
+    }
+
+    setData(points, initialEquity) {
+      this.points = Array.isArray(points) ? points : [];
+      this.initialEquity = Number(initialEquity || 0);
+      this.hoverIndex = null;
+      this.render();
+      if (this.points.length > 0 && this.onHover) {
+        this.onHover(this.points[this.points.length - 1]);
+      }
+    }
+
+    _observeResize() {
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => this.render());
+        if (this.canvas.parentElement) ro.observe(this.canvas.parentElement);
+      } else {
+        window.addEventListener("resize", () => this.render());
+      }
+    }
+
+    _bindEvents() {
+      const handlePointer = (clientX) => {
+        if (!this.points.length) return;
+        const rect = this.canvas.getBoundingClientRect();
+        const padLeft = 14;
+        const padRight = 78;
+        const plotW = Math.max(1, rect.width - padLeft - padRight);
+        const relX = clientX - rect.left - padLeft;
+        const idx = Math.max(0, Math.min(this.points.length - 1, Math.round((relX / plotW) * (this.points.length - 1))));
+        if (idx !== this.hoverIndex) {
+          this.hoverIndex = idx;
+          this.render();
+          if (this.onHover) this.onHover(this.points[idx]);
+        }
+      };
+
+      this.canvas.addEventListener("mousemove", (e) => handlePointer(e.clientX));
+      this.canvas.addEventListener("mouseleave", () => {
+        if (this.hoverIndex !== null) {
+          this.hoverIndex = null;
+          this.render();
+          if (this.points.length > 0 && this.onHover) {
+            this.onHover(this.points[this.points.length - 1]);
+          }
+        }
+      });
+    }
+
+    render() {
+      if (!this.canvas || !this.points.length) return;
+      const parent = this.canvas.parentElement;
+      const width = Math.max(240, parent ? parent.clientWidth : 640);
+      const height = Math.max(120, parent ? parent.clientHeight : 220);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = Math.round(width * dpr);
+      this.canvas.height = Math.round(height * dpr);
+      const ctx = this.canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const padTop = 16;
+      const padBottom = 26;
+      const padLeft = 14;
+      const padRight = 78;
+      const plotW = Math.max(10, width - padLeft - padRight);
+      const plotH = Math.max(10, height - padTop - padBottom);
+
+      const gridColor = cssVar("--chart-grid", "rgba(226,232,240,0.06)");
+      const axisColor = cssVar("--chart-axis", "#7e8da1");
+      const bullColor = cssVar("--chart-bull", "#10b981");
+      const bearColor = cssVar("--chart-bear", "#ef4444");
+      const accentColor = cssVar("--accent", "#3b82f6");
+      const crossColor = cssVar("--chart-crosshair", "rgba(226,232,240,0.32)");
+
+      ctx.clearRect(0, 0, width, height);
+
+      const equities = this.points.map((pt) => Number(pt.equity));
+      const base = this.initialEquity || equities[0] || 0;
+      let minE = Math.min(...equities, base);
+      let maxE = Math.max(...equities, base);
+      const span = Math.max(maxE - minE, Math.max(base * 0.005, 10));
+      minE -= span * 0.1;
+      maxE += span * 0.1;
+
+      const xFor = (i) =>
+        this.points.length > 1 ? padLeft + (i / (this.points.length - 1)) * plotW : padLeft + plotW / 2;
+      const yFor = (val) => padTop + ((maxE - val) / (maxE - minE)) * plotH;
+
+      // Grid lines & Y-axis equity labels
+      ctx.font = "11px 'JetBrains Mono', 'Consolas', monospace";
+      ctx.textBaseline = "middle";
+      const rows = 4;
+      for (let r = 0; r <= rows; r++) {
+        const ratio = r / rows;
+        const y = Math.round(padTop + ratio * plotH) + 0.5;
+        const val = maxE - ratio * (maxE - minE);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = axisColor;
+        ctx.textAlign = "left";
+        ctx.fillText(`$${val.toFixed(0)}`, padLeft + plotW + 8, y);
+      }
+
+      // Initial equity reference dashed line
+      const yBase = Math.round(yFor(base)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = axisColor;
+      ctx.globalAlpha = 0.45;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, yBase);
+      ctx.lineTo(padLeft + plotW, yBase);
+      ctx.stroke();
+      ctx.restore();
+
+      const finalEq = equities[equities.length - 1];
+      const lineColor = finalEq >= base ? bullColor : bearColor;
+
+      // Subtle fill under equity curve
+      ctx.save();
+      ctx.beginPath();
+      this.points.forEach((pt, i) => {
+        const x = xFor(i);
+        const y = yFor(Number(pt.equity));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xFor(this.points.length - 1), padTop + plotH);
+      ctx.lineTo(xFor(0), padTop + plotH);
+      ctx.closePath();
+      ctx.fillStyle = finalEq >= base ? "rgba(16, 185, 129, 0.12)" : "rgba(239, 68, 68, 0.12)";
+      ctx.fill();
+      ctx.restore();
+
+      // Main equity curve stroke
+      ctx.save();
+      ctx.strokeStyle = lineColor || accentColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      this.points.forEach((pt, i) => {
+        const x = xFor(i);
+        const y = yFor(Number(pt.equity));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // X-axis dates
+      ctx.fillStyle = axisColor;
+      ctx.font = "10px 'JetBrains Mono', 'Consolas', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const ticks = width < 480 ? 4 : 6;
+      for (let t = 0; t < ticks; t++) {
+        const idx = Math.min(this.points.length - 1, Math.round((t / (ticks - 1)) * (this.points.length - 1)));
+        const dt = new Date(this.points[idx].timestamp);
+        const mo = String(dt.getUTCMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getUTCDate()).padStart(2, "0");
+        const hh = String(dt.getUTCHours()).padStart(2, "0");
+        ctx.fillText(`${mo}/${dd} ${hh}:00`, xFor(idx), height - 16);
+      }
+
+      // Hover crosshair & point dot
+      if (this.hoverIndex !== null && this.points[this.hoverIndex]) {
+        const pt = this.points[this.hoverIndex];
+        const hx = Math.round(xFor(this.hoverIndex)) + 0.5;
+        const hy = Math.round(yFor(Number(pt.equity))) + 0.5;
+        ctx.save();
+        ctx.strokeStyle = crossColor;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = lineColor;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
   global.TerminalChart = TerminalChart;
+  global.EquityCurveChart = EquityCurveChart;
 })(window);

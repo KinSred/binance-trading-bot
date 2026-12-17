@@ -18,7 +18,7 @@
       </div>
       <div class="safety-banner__right mono">
         <span id="banner-exec-guard" class="guard-tag">LIVE_TRADING: OFF</span>
-        <span id="banner-version" class="version-tag">v1.0.0</span>
+        <span id="banner-version" class="version-tag">v1.1.0</span>
       </div>
     </div>
   </div>
@@ -58,6 +58,14 @@
               <polyline points="12 7 12 12 15 15" />
             </svg>
             <span id="auto-tick-label" data-i18n="actions.autoTickOff">Auto-tick</span>
+          </button>
+          <button id="btn-sync-public" type="button" class="btn btn--secondary" data-i18n-title="actions.syncPublicTitle" title="Sync read-only public Binance spot prices into Paper Mode">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span data-i18n="actions.syncPublic">Sync Live Prices</span>
           </button>
           <button id="btn-reset-demo" type="button" class="btn btn--ghost" title="Reset paper simulation to clean baseline">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -109,6 +117,11 @@
     <section class="ticker-strip" aria-label="Tracked market pairs">
       <div id="ticker-list" class="ticker-strip__items"></div>
       <div class="ticker-strip__meta mono">
+        <span id="sse-status-badge" class="sse-pill sse-pill--connecting" aria-live="polite">
+          <span class="status-dot status-dot--amber" id="sse-status-dot" aria-hidden="true"></span>
+          <span id="sse-status-text" data-i18n="stream.connecting">SSE: Connecting</span>
+        </span>
+        <span class="meta-sep" aria-hidden="true">/</span>
         <span><span data-i18n="meta.tick">Tick</span>: <strong id="meta-tick-count">0</strong></span>
         <span class="meta-sep" aria-hidden="true">/</span>
         <span><span data-i18n="meta.updated">Updated</span>: <span id="meta-server-time">--:--:-- UTC</span></span>
@@ -309,6 +322,9 @@
         <button type="button" class="ops-tab" data-tab="audit" role="tab" aria-selected="false" data-i18n="tabs.audit">
           Audit feed &amp; alerts
         </button>
+        <button type="button" class="ops-tab" data-tab="backtest" role="tab" aria-selected="false" data-i18n="tabs.backtest">
+          Backtest lab
+        </button>
       </div>
 
       <!-- Tab 1: Positions & Order Blotter -->
@@ -405,6 +421,142 @@
           </div>
         </div>
       </div>
+
+      <!-- Tab 5: Historical Backtest Lab -->
+      <div id="tab-backtest" class="ops-pane" role="tabpanel">
+        <form id="backtest-form" class="bt-form" novalidate>
+          <div class="bt-form__grid">
+            <div class="bt-field">
+              <label class="field-label" for="bt-symbol" data-i18n="backtest.symbol">Symbol</label>
+              <select id="bt-symbol" class="field-input mono">
+                <option value="BTCUSDT">BTCUSDT</option>
+                <option value="ETHUSDT">ETHUSDT</option>
+                <option value="SOLUSDT">SOLUSDT</option>
+              </select>
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-timeframe" data-i18n="backtest.timeframe">Timeframe</label>
+              <select id="bt-timeframe" class="field-input mono">
+                <option value="15m">15m</option>
+                <option value="1h" selected>1h</option>
+                <option value="4h">4h</option>
+                <option value="1d">1d</option>
+              </select>
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-bars" data-i18n="backtest.bars">Bars</label>
+              <input id="bt-bars" type="number" class="field-input mono" value="300" min="80" max="1000" step="10" />
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-source" data-i18n="backtest.source">Data source</label>
+              <select id="bt-source" class="field-input">
+                <option value="synthetic" data-i18n="backtest.sourceSynthetic">Synthetic (Offline)</option>
+                <option value="public" data-i18n="backtest.sourcePublic">Binance Public API</option>
+              </select>
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-ema-fast" data-i18n="backtest.emaFast">EMA fast</label>
+              <input id="bt-ema-fast" type="number" class="field-input mono" value="20" min="2" max="100" />
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-ema-slow" data-i18n="backtest.emaSlow">EMA slow</label>
+              <input id="bt-ema-slow" type="number" class="field-input mono" value="50" min="5" max="250" />
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-rsi-min" data-i18n="backtest.rsiMin">RSI min</label>
+              <input id="bt-rsi-min" type="number" class="field-input mono" value="50" min="1" max="98" step="1" />
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-rsi-max" data-i18n="backtest.rsiMax">RSI max</label>
+              <input id="bt-rsi-max" type="number" class="field-input mono" value="68" min="2" max="99" step="1" />
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-stop-atr" data-i18n="backtest.stopAtr">Stop ATR (x)</label>
+              <input id="bt-stop-atr" type="number" class="field-input mono" value="1.5" min="0.5" max="10" step="0.1" />
+            </div>
+            <div class="bt-field">
+              <label class="field-label" for="bt-target-rr" data-i18n="backtest.targetRr">Target R:R</label>
+              <input id="bt-target-rr" type="number" class="field-input mono" value="2.0" min="0.6" max="10" step="0.1" />
+            </div>
+            <div class="bt-field bt-field--submit">
+              <button id="btn-run-backtest" type="submit" class="btn btn--primary btn--full">
+                <span id="bt-run-label" data-i18n="backtest.runBtn">Run backtest</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="bt-notice-bar" class="bt-notice is-hidden" role="status"></div>
+
+        <!-- 6 Backtest KPI Cards -->
+        <div class="bt-kpi-grid" aria-label="Backtest performance summary">
+          <article class="bt-kpi-card">
+            <span class="bt-kpi-card__label" data-i18n="backtest.kpiReturn">Total return</span>
+            <strong id="bt-kpi-return" class="bt-kpi-card__val mono">--</strong>
+            <span id="bt-kpi-pnl" class="bt-kpi-card__sub mono">--</span>
+          </article>
+          <article class="bt-kpi-card">
+            <span class="bt-kpi-card__label" data-i18n="backtest.kpiWinRate">Win rate</span>
+            <strong id="bt-kpi-winrate" class="bt-kpi-card__val mono">--</strong>
+            <span id="bt-kpi-wl" class="bt-kpi-card__sub mono">--</span>
+          </article>
+          <article class="bt-kpi-card">
+            <span class="bt-kpi-card__label" data-i18n="backtest.kpiProfitFactor">Profit factor</span>
+            <strong id="bt-kpi-pf" class="bt-kpi-card__val mono">--</strong>
+            <span id="bt-kpi-expectancy" class="bt-kpi-card__sub mono">--</span>
+          </article>
+          <article class="bt-kpi-card">
+            <span class="bt-kpi-card__label" data-i18n="backtest.kpiMaxDd">Max drawdown</span>
+            <strong id="bt-kpi-dd" class="bt-kpi-card__val mono">--</strong>
+            <span id="bt-kpi-final-eq" class="bt-kpi-card__sub mono">--</span>
+          </article>
+          <article class="bt-kpi-card">
+            <span class="bt-kpi-card__label" data-i18n="backtest.kpiSharpe">Sharpe ratio</span>
+            <strong id="bt-kpi-sharpe" class="bt-kpi-card__val mono">--</strong>
+            <span id="bt-kpi-avgr" class="bt-kpi-card__sub mono">--</span>
+          </article>
+          <article class="bt-kpi-card">
+            <span class="bt-kpi-card__label" data-i18n="backtest.kpiTrades">Total trades</span>
+            <strong id="bt-kpi-trades" class="bt-kpi-card__val mono">--</strong>
+            <span id="bt-kpi-fees" class="bt-kpi-card__sub mono">--</span>
+          </article>
+        </div>
+
+        <!-- Equity Curve Canvas -->
+        <div class="sub-section">
+          <div class="bt-chart-header">
+            <h3 class="sub-heading" data-i18n="backtest.equityCurveTitle">Simulated equity curve</h3>
+            <div id="bt-curve-readout" class="bt-curve-readout mono muted-text">--</div>
+          </div>
+          <div class="bt-chart-stage" id="equity-chart-wrap">
+            <canvas id="equity-curve-canvas" aria-label="Backtest equity curve chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Trade History Log -->
+        <div class="sub-section">
+          <h3 class="sub-heading" data-i18n="backtest.tradesTitle">Backtest trade history</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="backtest.colEntryTime">Entry time</th>
+                  <th data-i18n="backtest.colExitTime">Exit time</th>
+                  <th class="num" data-i18n="cols.entryPrice">Entry</th>
+                  <th class="num" data-i18n="backtest.colExitPrice">Exit</th>
+                  <th class="num" data-i18n="cols.stopTarget">Stop / Target</th>
+                  <th class="num" data-i18n="cols.quantity">Quantity</th>
+                  <th data-i18n="backtest.colReason">Exit reason</th>
+                  <th class="num" data-i18n="backtest.colRMult">R-multiple</th>
+                  <th class="num" data-i18n="cols.pnl">PnL (USD)</th>
+                </tr>
+              </thead>
+              <tbody id="bt-trades-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Explicit Financial & Risk Disclosure Footer -->
@@ -417,7 +569,7 @@
       </div>
       <div class="risk-footer__meta mono">
         <span>MIT License</span>
-        <span>v1.0.0</span>
+        <span>v1.1.0</span>
       </div>
     </footer>
   </main>

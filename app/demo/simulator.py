@@ -1774,6 +1774,70 @@ class DemoSimulationEngine:
                 "exchange_balances": self.reconciliation_report.exchange_balances,
             }
 
+    async def apply_public_prices(
+        self,
+        prices: dict[str, Decimal],
+        operator_id: str = "OPERATOR",
+    ) -> dict[str, Any]:
+        """
+        Synchronize latest read-only public Binance spot prices into the Paper Simulation ledger.
+
+        Scales each symbol's candle history proportionally so charts, EMAs, ATRs, and mark-to-market
+        positions align smoothly with live public market prices while keeping `LIVE_TRADING_ENABLED=false`.
+        """
+        applied: dict[str, float] = {}
+        async with self._lock:
+            for symbol, live_price in prices.items():
+                norm_symbol = symbol.upper()
+                if norm_symbol not in SYMBOL_PROFILES or live_price <= 0:
+                    continue
+                profile = SYMBOL_PROFILES[norm_symbol]
+                current_ref = Decimal(str(self.candles[(norm_symbol, "15m")][-1].close))
+                if current_ref <= 0:
+                    continue
+                ratio = live_price / current_ref
+
+                for tf in SUPPORTED_TIMEFRAMES:
+                    for candle in self.candles[(norm_symbol, tf)]:
+                        candle.open = _quantize_price(Decimal(str(candle.open)) * ratio, profile.price_precision)  # type: ignore[assignment]
+                        candle.high = _quantize_price(Decimal(str(candle.high)) * ratio, profile.price_precision)  # type: ignore[assignment]
+                        candle.low = _quantize_price(Decimal(str(candle.low)) * ratio, profile.price_precision)  # type: ignore[assignment]
+                        candle.close = _quantize_price(Decimal(str(candle.close)) * ratio, profile.price_precision)  # type: ignore[assignment]
+                    # Pin latest bar close exactly to the live public price
+                    last_bar = self.candles[(norm_symbol, tf)][-1]
+                    exact_price = _quantize_price(live_price, profile.price_precision)
+                    last_bar.close = exact_price  # type: ignore[assignment]
+                    if Decimal(str(last_bar.high)) < exact_price:
+                        last_bar.high = exact_price  # type: ignore[assignment]
+                    if Decimal(str(last_bar.low)) > exact_price:
+                        last_bar.low = exact_price  # type: ignore[assignment]
+                    last_bar.source = "binance_public_paper"  # type: ignore[assignment]
+                    self._refresh_signal_cache(norm_symbol, tf)
+
+                for pos in self.positions:
+                    if pos.symbol == norm_symbol and pos.status == "OPEN":
+                        pos.entry_price = _quantize_price(pos.entry_price * ratio, profile.price_precision)
+                        pos.stop_loss = _quantize_price(pos.stop_loss * ratio, profile.price_precision)
+                        pos.take_profit = _quantize_price(pos.take_profit * ratio, profile.price_precision)
+
+                applied[norm_symbol] = float(_quantize_price(live_price, profile.price_precision))
+
+            self.reconciliation_report = self._compute_reconciliation(record_audit=False)
+            self._append_audit(
+                action="PUBLIC_PRICES_SYNCED",
+                actor=operator_id,
+                severity="INFO",
+                summary=f"Synchronized read-only public Binance spot prices ({', '.join(f'{k}=${v:,.2f}' for k, v in applied.items())})",
+                details={"prices": applied, "live_trading_enabled": False},
+            )
+            return {
+                "status": "synced",
+                "synced": True,
+                "live_trading_enabled": False,
+                "prices": applied,
+                "overview": self.get_overview(),
+            }
+
     async def reset(self, operator_id: str = "OPERATOR") -> dict[str, Any]:
         async with self._lock:
             self._reset_state()

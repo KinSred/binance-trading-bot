@@ -15,11 +15,21 @@ logger = logging.getLogger(__name__)
 class IndicatorEngine:
     INDICATOR_VERSION = "1.0.0"
 
-    def __init__(self) -> None:
-        self.ema20 = EMA(20)
-        self.ema50 = EMA(50)
-        self.rsi14 = RSI(14)
-        self.atr14 = ATR(14)
+    def __init__(
+        self,
+        ema_fast_period: int = 20,
+        ema_slow_period: int = 50,
+        rsi_period: int = 14,
+        atr_period: int = 14,
+    ) -> None:
+        self.ema_fast_period = ema_fast_period
+        self.ema_slow_period = ema_slow_period
+        self.rsi_period = rsi_period
+        self.atr_period = atr_period
+        self.ema20 = EMA(ema_fast_period)
+        self.ema50 = EMA(ema_slow_period)
+        self.rsi14 = RSI(rsi_period)
+        self.atr14 = ATR(atr_period)
 
     def calculate(self, candles: Sequence[Candle], timeframe: str) -> IndicatorSnapshot | None:
         if not candles:

@@ -8,14 +8,20 @@
     timeframe: "15m",
     activeTab: "blotter",
     autoTickTimer: null,
+    sseSource: null,
+    sseMode: "connecting",
+    pollFallbackTimer: null,
     overview: null,
     candles: null,
     orders: null,
     reviews: null,
     risk: null,
+    backtest: null,
+    backtestLoadedOnce: false,
   };
 
   let chartInstance = null;
+  let equityChartInstance = null;
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -83,9 +89,11 @@
   function badgeClassForStatus(code) {
     switch (code) {
       case "RUNNING_PAPER":
+      case "RUNNING_POSTGRES":
       case "ENTER_LONG":
       case "OPEN":
       case "CLOSED_TP":
+      case "TAKE_PROFIT":
       case "APPROVED":
       case "TEST_ORDER_VALIDATED":
       case "CONFIRM":
@@ -97,6 +105,7 @@
         return "badge--green";
       case "HALTED_KILL_SWITCH":
       case "CLOSED_SL":
+      case "STOP_LOSS":
       case "REJECTED":
       case "PRECHECK_FAILED":
       case "TEST_ORDER_REJECTED":
@@ -113,6 +122,8 @@
       case "COOLDOWN":
       case "WARNING":
       case "EXIT":
+      case "STRATEGY_EXIT":
+      case "END_OF_DATA":
         return "badge--amber";
       default:
         return "badge--neutral";
@@ -214,6 +225,11 @@
       open: k.open_positions_count,
       pending: k.pending_proposals_count,
     });
+
+    const syncBtn = document.getElementById("btn-sync-public");
+    if (syncBtn) {
+      syncBtn.disabled = !ov.demo_mode;
+    }
   }
 
   function renderCandles() {
@@ -556,13 +572,255 @@
       .join("");
   }
 
+  function updateSseStatus(mode) {
+    state.sseMode = mode;
+    const pill = document.getElementById("sse-status-badge");
+    const dot = document.getElementById("sse-status-dot");
+    const txt = document.getElementById("sse-status-text");
+    if (!pill || !dot || !txt) return;
+
+    pill.className = `sse-pill ${
+      mode === "live" ? "sse-pill--live" : mode === "polling" ? "sse-pill--polling" : "sse-pill--connecting"
+    }`;
+    dot.className = `status-dot ${
+      mode === "live" ? "status-dot--green" : "status-dot--amber"
+    }`;
+    txt.textContent = i18n.t(`stream.${mode}`);
+  }
+
+  function startPollingFallback() {
+    if (state.pollFallbackTimer) return;
+    updateSseStatus("polling");
+    state.pollFallbackTimer = setInterval(() => {
+      apiRequest("/api/v1/dashboard/overview")
+        .then((ov) => {
+          state.overview = ov;
+          renderOverview();
+        })
+        .catch(() => {});
+    }, 5000);
+  }
+
+  function connectSseStream() {
+    if (typeof window.EventSource === "undefined") {
+      startPollingFallback();
+      return;
+    }
+    try {
+      updateSseStatus("connecting");
+      const source = new window.EventSource("/api/v1/dashboard/stream?interval_seconds=3");
+      state.sseSource = source;
+      source.addEventListener("overview", (ev) => {
+        try {
+          const ov = JSON.parse(ev.data);
+          state.overview = ov;
+          renderOverview();
+          updateSseStatus("live");
+        } catch (_) {}
+      });
+      source.onopen = () => {
+        if (state.pollFallbackTimer) {
+          clearInterval(state.pollFallbackTimer);
+          state.pollFallbackTimer = null;
+        }
+        updateSseStatus("live");
+      };
+      source.onerror = () => {
+        if (source.readyState === window.EventSource.CLOSED) {
+          startPollingFallback();
+        } else {
+          updateSseStatus("polling");
+        }
+      };
+    } catch (_) {
+      startPollingFallback();
+    }
+  }
+
+  function fmtDateTimeShort(iso) {
+    if (!iso) return "--";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "--";
+    const mo = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${mo}/${dd} ${hh}:${mm}`;
+  }
+
+  function updateBacktestCurveReadout(point) {
+    const el = document.getElementById("bt-curve-readout");
+    if (!el || !point) return;
+    el.textContent = i18n.t("backtest.curveHover", {
+      time: fmtDateTimeShort(point.timestamp),
+      eq: fmtUsd(point.equity),
+      dd: Number(point.drawdown_pct || 0).toFixed(2),
+      price: fmtPrice(point.price, 2),
+    });
+  }
+
+  function renderBacktest() {
+    const bt = state.backtest;
+    if (!bt) return;
+
+    const m = bt.metrics;
+    const notice = document.getElementById("bt-notice-bar");
+    if (bt.warning) {
+      notice.textContent = bt.warning;
+      notice.classList.remove("is-hidden");
+    } else {
+      notice.classList.add("is-hidden");
+    }
+
+    const retVal = Number(m.total_return_pct || 0);
+    const retEl = document.getElementById("bt-kpi-return");
+    retEl.textContent = `${retVal >= 0 ? "+" : ""}${retVal.toFixed(2)}%`;
+    retEl.className = `bt-kpi-card__val mono ${retVal >= 0 ? "pos-val" : "neg-val"}`;
+    document.getElementById("bt-kpi-pnl").textContent = i18n.t("backtest.subPnl", {
+      pnl: fmtUsd(m.net_pnl, true),
+    });
+
+    document.getElementById("bt-kpi-winrate").textContent = `${Number(m.win_rate_pct || 0).toFixed(1)}%`;
+    document.getElementById("bt-kpi-wl").textContent = i18n.t("backtest.subWl", {
+      w: m.winning_trades,
+      l: m.losing_trades,
+    });
+
+    document.getElementById("bt-kpi-pf").textContent = Number(m.profit_factor || 0).toFixed(2);
+    document.getElementById("bt-kpi-expectancy").textContent = i18n.t("backtest.subExpectancy", {
+      exp: fmtUsd(m.expectancy, true),
+    });
+
+    const ddEl = document.getElementById("bt-kpi-dd");
+    ddEl.textContent = `${Number(m.max_drawdown_pct || 0).toFixed(2)}%`;
+    ddEl.className = `bt-kpi-card__val mono ${Number(m.max_drawdown_pct || 0) >= 3 ? "neg-val" : ""}`;
+    document.getElementById("bt-kpi-final-eq").textContent = i18n.t("backtest.subFinalEq", {
+      eq: fmtUsd(m.final_equity),
+    });
+
+    const sharpeEl = document.getElementById("bt-kpi-sharpe");
+    const sharpeVal = Number(m.sharpe_ratio || 0);
+    sharpeEl.textContent = sharpeVal.toFixed(2);
+    sharpeEl.className = `bt-kpi-card__val mono ${sharpeVal >= 0 ? "pos-val" : "neg-val"}`;
+    const avgR = Number(m.avg_r_multiple || 0);
+    document.getElementById("bt-kpi-avgr").textContent = i18n.t("backtest.subAvgR", {
+      r: `${avgR >= 0 ? "+" : ""}${avgR.toFixed(2)}`,
+    });
+
+    document.getElementById("bt-kpi-trades").textContent = String(m.total_trades);
+    document.getElementById("bt-kpi-fees").textContent = i18n.t("backtest.subFees", {
+      fees: fmtUsd(m.total_fees),
+    });
+
+    if (equityChartInstance) {
+      equityChartInstance.setData(bt.equity_curve || [], m.initial_equity);
+    }
+
+    const tbody = document.getElementById("bt-trades-tbody");
+    if (!bt.trades || bt.trades.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="empty-note">${escapeHtml(i18n.t("backtest.noTrades"))}</td></tr>`;
+    } else {
+      tbody.innerHTML = bt.trades
+        .map((tr) => {
+          const pnl = Number(tr.net_pnl || 0);
+          const pnlCls = pnl >= 0 ? "pos-val" : "neg-val";
+          const rVal = Number(tr.r_multiple || 0);
+          return `
+            <tr>
+              <td class="mono">${tr.trade_id}</td>
+              <td class="mono muted-text">${fmtDateTimeShort(tr.entry_time)}</td>
+              <td class="mono muted-text">${fmtDateTimeShort(tr.exit_time)}</td>
+              <td class="num mono">$${fmtPrice(tr.entry_price)}</td>
+              <td class="num mono">$${fmtPrice(tr.exit_price)}</td>
+              <td class="num mono"><span class="neg-val">$${fmtPrice(tr.stop_loss)}</span> / <span class="pos-val">$${fmtPrice(tr.take_profit)}</span></td>
+              <td class="num mono">${fmtQty(tr.quantity)}</td>
+              <td><span class="badge mono ${badgeClassForStatus(tr.exit_reason)}">${escapeHtml(i18n.enumLabel(tr.exit_reason))}</span></td>
+              <td class="num mono ${pnlCls}">${rVal >= 0 ? "+" : ""}${rVal.toFixed(2)}R</td>
+              <td class="num mono ${pnlCls}"><strong>${fmtUsd(pnl, true)}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  async function handleRunBacktest(event) {
+    if (event) event.preventDefault();
+    const btn = document.getElementById("btn-run-backtest");
+    const lbl = document.getElementById("bt-run-label");
+    if (btn) btn.disabled = true;
+    if (lbl) lbl.textContent = i18n.t("backtest.runningBtn");
+
+    const payload = {
+      symbol: document.getElementById("bt-symbol").value,
+      timeframe: document.getElementById("bt-timeframe").value,
+      bars: Number(document.getElementById("bt-bars").value || 300),
+      source: document.getElementById("bt-source").value,
+      ema_fast: Number(document.getElementById("bt-ema-fast").value || 20),
+      ema_slow: Number(document.getElementById("bt-ema-slow").value || 50),
+      rsi_min: Number(document.getElementById("bt-rsi-min").value || 50),
+      rsi_max: Number(document.getElementById("bt-rsi-max").value || 68),
+      stop_atr_mult: Number(document.getElementById("bt-stop-atr").value || 1.5),
+      target_rr: Number(document.getElementById("bt-target-rr").value || 2.0),
+    };
+
+    try {
+      const res = await apiRequest("/api/v1/dashboard/backtest", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      state.backtest = res;
+      state.backtestLoadedOnce = true;
+      renderBacktest();
+      if (event) {
+        showToast(
+          i18n.t("toasts.backtestDone", {
+            trades: res.metrics.total_trades,
+            ret: Number(res.metrics.total_return_pct).toFixed(2),
+          }),
+          "success"
+        );
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      if (btn) btn.disabled = false;
+      if (lbl) lbl.textContent = i18n.t("backtest.runBtn");
+    }
+  }
+
+  async function handleSyncPublicPrices() {
+    const btn = document.getElementById("btn-sync-public");
+    if (btn) btn.disabled = true;
+    try {
+      const res = await apiRequest("/api/v1/dashboard/market/sync-public", { method: "POST" });
+      await refreshAll();
+      if (res.synced) {
+        showToast(
+          i18n.t("toasts.syncPublicDone", { count: Object.keys(res.prices || {}).length }),
+          "success"
+        );
+      } else {
+        showToast(i18n.t("toasts.syncPublicOffline"), "info");
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      if (btn && state.overview && state.overview.demo_mode) {
+        btn.disabled = false;
+      }
+    }
+  }
+
   function renderAll() {
     i18n.applyStaticTranslations();
+    updateSseStatus(state.sseMode);
     renderOverview();
     renderCandles();
     renderRiskPanel();
     renderOrdersAndProposals();
     renderReviews();
+    renderBacktest();
   }
 
   async function refreshAll() {
@@ -776,6 +1034,7 @@
     document.getElementById("theme-icon-sun").classList.toggle("is-hidden", next === "light");
     document.getElementById("theme-icon-moon").classList.toggle("is-hidden", next === "dark");
     if (chartInstance) chartInstance.render();
+    if (equityChartInstance) equityChartInstance.render();
   }
 
   function initTheme() {
@@ -825,16 +1084,39 @@
         document.querySelectorAll(".ops-pane").forEach((pane) => {
           pane.classList.toggle("is-active", pane.id === `tab-${target}`);
         });
+        if (target === "backtest") {
+          if (!state.backtestLoadedOnce) {
+            handleRunBacktest();
+          } else if (equityChartInstance) {
+            setTimeout(() => equityChartInstance.render(), 20);
+          }
+        }
       });
     });
 
     // Topbar & Control buttons
     document.getElementById("btn-step-tick").addEventListener("click", handleStepTick);
     document.getElementById("btn-auto-tick").addEventListener("click", toggleAutoTick);
+    const syncBtn = document.getElementById("btn-sync-public");
+    if (syncBtn) syncBtn.addEventListener("click", handleSyncPublicPrices);
     document.getElementById("btn-reset-demo").addEventListener("click", handleResetDemo);
     document.getElementById("btn-pause-resume").addEventListener("click", handlePauseResume);
     document.getElementById("btn-reconcile").addEventListener("click", handleReconcile);
     document.getElementById("btn-kill-switch").addEventListener("click", handleKillSwitchButton);
+
+    const btForm = document.getElementById("backtest-form");
+    if (btForm) btForm.addEventListener("submit", handleRunBacktest);
+
+    window.addEventListener("beforeunload", () => {
+      if (state.sseSource) {
+        state.sseSource.close();
+        state.sseSource = null;
+      }
+      if (state.pollFallbackTimer) {
+        clearInterval(state.pollFallbackTimer);
+        state.pollFallbackTimer = null;
+      }
+    });
 
     // Modal
     document.getElementById("modal-backdrop").addEventListener("click", closeKillResetModal);
@@ -854,7 +1136,12 @@
       document.getElementById("indicator-chart-canvas"),
       updateReadout
     );
+    const eqCanvas = document.getElementById("equity-curve-canvas");
+    if (eqCanvas && window.EquityCurveChart) {
+      equityChartInstance = new window.EquityCurveChart(eqCanvas, updateBacktestCurveReadout);
+    }
     bindUi();
     refreshAll();
+    connectSseStream();
   });
 })();

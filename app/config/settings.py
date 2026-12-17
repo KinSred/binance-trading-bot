@@ -1,11 +1,22 @@
+import hmac
+
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_INSECURE_DEFAULT_SECRETS: frozenset[str] = frozenset(
+    {
+        "",
+        "change_this_to_a_random_string_for_production",
+        "change_me_to_a_random_secure_string_in_production",
+    }
+)
 
 
 class Settings(BaseSettings):
     app_name: str = Field(default="Binance Algorithmic Trading Bot")
-    app_version: str = Field(default="1.0.0")
+    app_version: str = Field(default="1.1.0")
     app_demo_mode: bool = Field(default=True)
+    app_paper_live_feed: bool = Field(default=False)
     app_host: str = Field(default="127.0.0.1")
     app_port: int = Field(default=8000, ge=1, le=65535)
     demo_initial_equity: float = Field(default=25000.0, gt=0.0)
@@ -56,11 +67,24 @@ class Settings(BaseSettings):
     binance_api_key: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
     binance_api_secret: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
     openai_api_key: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
+    openai_model: str = Field(default="o3-mini")
 
-    # Security
+    # Security & Scoped Operator RBAC
     secret_key: str = Field(default="change_this_to_a_random_string_for_production", exclude=True, repr=False)
+    trader_api_key: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
+    risk_manager_api_key: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
     algorithm: str = Field(default="HS256")
     access_token_expire_minutes: int = Field(default=1440)
+
+    # Read-only public market data endpoint (never accepts authenticated or order calls)
+    public_market_data_base_url: str = Field(default="https://data-api.binance.vision")
+
+    # Optional outbound webhook notifications (secrets redacted)
+    webhook_url: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
+    discord_webhook_url: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
+    telegram_bot_token: SecretStr = Field(default=SecretStr(""), exclude=True, repr=False)
+    telegram_chat_id: str = Field(default="")
+    webhook_timeout_seconds: float = Field(default=5.0, gt=0.0, le=30.0)
 
     # Phase 2 Market Data & Phase 5A Execution
     execution_mode: str = Field(default="DISABLED")
@@ -128,6 +152,23 @@ class Settings(BaseSettings):
             
         if self.binance_ws_api_base_url != allowed_ws_api:
             raise ValueError(f"Invalid WS API endpoint for Phase 5A. Must be exactly {allowed_ws_api}")
+
+        if not self.app_demo_mode or self.environment == "production":
+            normalized_secret = self.secret_key.strip()
+            if (
+                normalized_secret in _INSECURE_DEFAULT_SECRETS
+                or normalized_secret.lower().startswith("change_")
+                or len(normalized_secret) < 32
+            ):
+                raise ValueError(
+                    "secret_key must be replaced with a random secret of at least 32 characters "
+                    "when APP_DEMO_MODE=false or environment='production'"
+                )
+
+        trader_val = self.trader_api_key.get_secret_value().strip()
+        risk_val = self.risk_manager_api_key.get_secret_value().strip()
+        if trader_val and risk_val and hmac.compare_digest(trader_val, risk_val):
+            raise ValueError("trader_api_key and risk_manager_api_key must be distinct")
 
         return self
 

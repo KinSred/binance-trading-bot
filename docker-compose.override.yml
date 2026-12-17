@@ -1,0 +1,11 @@
+# Local development override (loaded automatically by `docker compose up`).
+# Keeps production `docker-compose.yml` clean without hot-reload or host source mounts.
+services:
+  api:
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    volumes:
+      - ./app:/app/app
+
+  worker:
+    volumes:
+      - ./app:/app/app

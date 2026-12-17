@@ -15,6 +15,7 @@ from app.models.trading_workflow import TradeProposal
 from app.risk.approval_service import ProposalApprovalService
 from app.risk.engine import RiskEngine
 from app.risk.services import KillSwitchService
+from app.services.control_service import build_fresh_proposal_context
 
 router = APIRouter()
 
@@ -104,9 +105,36 @@ async def approve_proposal(
     req: ApproveRequest,
     operator: OperatorContext = Depends(get_current_operator),
 ) -> dict[str, Any]:
+    _ = req
     if "TRADER" not in operator.roles and "RISK_MANAGER" not in operator.roles:
         raise HTTPException(status_code=403, detail="Forbidden")
-    raise HTTPException(status_code=501, detail="Fetching fresh context not implemented in API stub")
+    async with async_session_maker() as session:
+        proposal = (
+            await session.execute(select(TradeProposal).where(TradeProposal.id == proposal_id))
+        ).scalar_one_or_none()
+        if proposal is None:
+            raise HTTPException(status_code=404, detail="Proposal not found")
+
+        try:
+            fresh_context = await build_fresh_proposal_context(session, proposal)
+            service = ProposalApprovalService(session, RiskEngine())
+            approval = await service.approve_proposal(
+                proposal_id=proposal_id,
+                operator_id=operator.operator_id,
+                fresh_context=fresh_context,
+            )
+            session.add(
+                AuditEvent(
+                    action="PROPOSAL_APPROVED",
+                    user_id=operator.operator_id,
+                    details={"proposal_id": str(proposal_id), "approval_id": str(approval.id)},
+                )
+            )
+            await session.commit()
+            return {"status": "success", "approval_id": str(approval.id), "proposal_id": str(proposal_id)}
+        except ValueError as exc:
+            await session.rollback()
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @router.post("/proposals/{proposal_id}/reject")

@@ -1,6 +1,7 @@
 import logging
 from collections.abc import Sequence
 from datetime import datetime
+from typing import Any, cast
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -53,8 +54,8 @@ class CandleRepository:
                 Candle.exchange == exchange,
                 Candle.symbol == symbol,
                 Candle.timeframe == timeframe,
-                Candle.close_time >= start_time,
-                Candle.close_time <= end_time
+                cast(Any, Candle.close_time) >= start_time,
+                cast(Any, Candle.close_time) <= end_time
             )
             .order_by(Candle.close_time.asc())
         )
@@ -71,8 +72,8 @@ class CandleRepository:
                 Candle.exchange == exchange,
                 Candle.symbol == symbol,
                 Candle.timeframe == timeframe,
-                Candle.close_time >= start_time,
-                Candle.close_time <= end_time
+                cast(Any, Candle.close_time) >= start_time,
+                cast(Any, Candle.close_time) <= end_time
             )
         )
         result = await self.session.execute(stmt)

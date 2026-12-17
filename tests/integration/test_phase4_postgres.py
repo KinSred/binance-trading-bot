@@ -116,46 +116,116 @@ async def test_rollover_does_not_reset_kill_switch(engine_and_session):
 @pytest.mark.postgres_integration
 @pytest.mark.asyncio
 async def test_approval_concurrent_and_supersede(engine_and_session):
+    from datetime import UTC, datetime
+
+    from app.models.ai import AIReview
+    from app.models.bot import DailyRiskState
+    from app.models.market import MarketSnapshot
+    from app.models.risk import ExchangeRuleSnapshot, PortfolioSnapshot
+    from app.models.strategy import StrategyCandidate
+    from app.strategy.schemas import CandidateAction
+
     engine, session_maker = engine_and_session
-    
-    # 1. Create a proposal
+
+    # 1. Create a proposal with valid PostgreSQL foreign keys
     async with session_maker() as session:
-        # Need some mocked context to create proposal
+        snapshot = MarketSnapshot(
+            exchange="binance_testnet",
+            symbol="BTCUSDT",
+            timeframe="15m",
+            candle_close_time=datetime.now(UTC),
+            indicator_version="1.0.0",
+            input_hash="hash_snap",
+            source_candle_updated_at=datetime.now(UTC),
+            calculation_revision=1,
+            close=Decimal("50000.0"),
+            volume=Decimal("100.0"),
+            warmup_complete=True,
+            data_quality_flags=[],
+        )
+        session.add(snapshot)
+        await session.flush()
+
+        candidate = StrategyCandidate(
+            market_snapshot_id=snapshot.id,
+            strategy_version="1.0.0",
+            strategy_config_hash="cfg_hash",
+            input_hash="hash_snap",
+            action=CandidateAction.ENTER_LONG,
+            confidence=1.0,
+            reasons=["Test"],
+        )
+        session.add(candidate)
+        await session.flush()
+
+        review = AIReview(
+            strategy_candidate_id=candidate.id,
+            input_hash="hash_snap",
+            prompt_version="1.0",
+            schema_version="1.0",
+            model="o3-mini",
+            model_config_hash="mhash",
+            verdict="CONFIRM",
+            confidence=0.9,
+            reasoning=["OK"],
+            market_regime="trend",
+            warnings=[],
+        )
+        session.add(review)
+
+        portfolio = PortfolioSnapshot(
+            account_reference="acc_test",
+            starting_equity=Decimal("10000"),
+            current_equity=Decimal("10000"),
+            peak_equity=Decimal("10000"),
+        )
+        exchange_rules = ExchangeRuleSnapshot(exchange="binance_testnet", symbol="BTCUSDT")
+        daily_state = DailyRiskState(
+            account_reference="acc_test",
+            exchange="binance_testnet",
+            trading_day_utc="2026-12-17",
+        )
+        session.add_all([portfolio, exchange_rules, daily_state])
+        await session.flush()
+
         proposal = TradeProposal(
             id=uuid.uuid4(),
-            reviewed_signal_id=uuid.uuid4(),
-            strategy_candidate_id=uuid.uuid4(),
+            reviewed_signal_id=review.id,
+            strategy_candidate_id=candidate.id,
             status="PENDING_APPROVAL",
             symbol="BTCUSDT",
             side="BUY",
             order_type="MARKET",
             quantity=Decimal("1.0"),
             entry_price=Decimal("50000.0"),
-            idempotency_key="test_prop_1"
+            idempotency_key="test_prop_1",
         )
         session.add(proposal)
         await session.commit()
         proposal_id = proposal.id
+        portfolio_id = portfolio.id
+        rules_id = exchange_rules.id
+        daily_id = daily_state.id
 
     # Mock risk engine for approval
     mock_risk_engine = MagicMock(spec=RiskEngine)
-    mock_risk_engine.version = 1
+    mock_risk_engine.version = "1.1.0"
     mock_risk_engine.config_hash = "abc"
     eval_result = MagicMock()
     eval_result.is_approved = True
     # Let's say terms changed!
-    eval_result.adjusted_quantity = Decimal("0.5") # changed from 1.0
+    eval_result.adjusted_quantity = Decimal("0.5")  # changed from 1.0
     eval_result.stop_loss_price = Decimal("40000")
     eval_result.take_profit_price = Decimal("60000")
     eval_result.risk_amount = Decimal("500")
     mock_risk_engine.evaluate.return_value = eval_result
-    
+
     fresh_context = MagicMock()
     fresh_context.market_context.payload = {"close": "50000.0"}
-    fresh_context.portfolio.id = uuid.uuid4()
-    fresh_context.exchange_rules.id = uuid.uuid4()
+    fresh_context.portfolio.id = portfolio_id
+    fresh_context.exchange_rules.id = rules_id
     fresh_context.market_context.context_hash = "hash1"
-    fresh_context.daily_state.id = uuid.uuid4()
+    fresh_context.daily_state.id = daily_id
     
     async with session_maker() as session:
         service = ProposalApprovalService(session, mock_risk_engine)

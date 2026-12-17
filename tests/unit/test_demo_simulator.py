@@ -8,7 +8,7 @@ def test_demo_engine_initial_state_and_indicators():
     engine = DemoSimulationEngine(settings=Settings())
     overview = engine.get_overview()
 
-    assert overview["app_version"] == "1.0.0"
+    assert overview["app_version"] == "1.1.0"
     assert overview["demo_mode"] is True
     assert overview["live_trading_enabled"] is False
     assert overview["human_approval_required"] is True

@@ -119,4 +119,4 @@ class GapRepairService:
                 return 0
             end
             """
-            await self.redis.eval(lua_script, 1, lock_key, owner_token)  # type: ignore
+            await self.redis.eval(lua_script, 1, lock_key, owner_token)

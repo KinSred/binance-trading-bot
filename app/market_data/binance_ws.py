@@ -32,7 +32,7 @@ class BinanceWebSocketManager:
         self.stable_reset = stable_reset_seconds
         self.proactive_reconnect = proactive_reconnect_seconds
         
-        self.ws: websockets.WebSocketClientProtocol | None = None
+        self.ws: websockets.ClientConnection | None = None
         self.is_running = False
         self.reconnect_delay = self.reconnect_initial
 
@@ -86,7 +86,15 @@ class BinanceWebSocketManager:
             if self.is_running:
                 await self._apply_backoff()
 
-    async def _receive_loop(self, ws: websockets.WebSocketClientProtocol) -> None:
+    @staticmethod
+    def _is_ws_open(ws: websockets.ClientConnection | None) -> bool:
+        if ws is None:
+            return False
+        if hasattr(ws, "closed"):
+            return not bool(ws.closed)
+        return getattr(ws, "close_code", None) is None
+
+    async def _receive_loop(self, ws: websockets.ClientConnection) -> None:
         async for message in ws:
             if not self.is_running:
                 break
@@ -100,7 +108,7 @@ class BinanceWebSocketManager:
 
     async def _reset_backoff_if_stable(self) -> None:
         await asyncio.sleep(self.stable_reset)
-        if self.is_running and self.ws and not self.ws.closed:
+        if self.is_running and self._is_ws_open(self.ws):
             self.reconnect_delay = self.reconnect_initial
             logger.info("WebSocket connection stable. Backoff reset.")
 
@@ -114,6 +122,6 @@ class BinanceWebSocketManager:
 
     async def close(self) -> None:
         self.is_running = False
-        if self.ws and not self.ws.closed:
+        if self.ws is not None and self._is_ws_open(self.ws):
             await self.ws.close()
             self.ws = None

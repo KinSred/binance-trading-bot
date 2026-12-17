@@ -1,7 +1,8 @@
-"""FastAPI entrypoint serving the Web Control Dashboard, Dashboard API, and Admin API."""
+"""FastAPI entrypoint serving the Web Control Dashboard, Dashboard API, Admin API, and Prometheus /metrics."""
 
 from __future__ import annotations
 
+import time
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,7 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from app import __version__
 from app.api.v1.endpoints import admin, dashboard
 from app.config.settings import settings
-from app.demo.simulator import get_demo_engine
+from app.core.metrics import PROMETHEUS_CONTENT_TYPE, get_prometheus_metrics
+from app.services.control_service import get_control_backend
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 STATIC_DIR = WEB_DIR / "static"
@@ -27,23 +29,43 @@ def create_app() -> FastAPI:
         version=__version__,
         description=(
             "Safety-first algorithmic trading bot & monitoring terminal for Binance Spot. "
-            "Includes deterministic EMA/RSI/ATR strategy engine, hard risk guardrails, "
-            "fail-closed AI trade review, human-in-the-loop proposal approvals, and "
-            "zero-config Paper Simulation Mode."
+            "Includes deterministic EMA/RSI/ATR strategy engine, strategy registry, historical "
+            "backtesting engine, hard risk guardrails, fail-closed AI trade review, human-in-the-loop "
+            "proposal approvals, SSE telemetry stream, Prometheus metrics, and zero-config paper simulation."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
     )
 
     @application.middleware("http")
-    async def add_security_headers(
+    async def add_security_headers_and_metrics(
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
+        start = time.perf_counter()
         response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - start) * 1000.0
+
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
+
+        metrics = get_prometheus_metrics()
+        path = request.url.path
+        if path != "/metrics":
+            metrics.increment_counter(
+                "btb_http_requests_total",
+                tags={
+                    "method": request.method,
+                    "path": path,
+                    "status": str(response.status_code),
+                },
+            )
+            metrics.observe_duration(
+                "btb_http_request_duration_ms",
+                elapsed_ms,
+                tags={"method": request.method, "path": path},
+            )
         return response
 
     if STATIC_DIR.exists():
@@ -52,11 +74,17 @@ def create_app() -> FastAPI:
     application.include_router(dashboard.router, prefix="/api/v1/dashboard")
     application.include_router(admin.router, prefix="/api/v1/admin", tags=["admin"])
 
+    @application.get("/metrics", tags=["system"], include_in_schema=True)
+    async def prometheus_metrics() -> Response:
+        """Expose application and trading telemetry in Prometheus text exposition format 0.0.4."""
+        body = get_prometheus_metrics().render_prometheus()
+        return Response(content=body, media_type=PROMETHEUS_CONTENT_TYPE)
+
     @application.get("/health", tags=["system"])
     @application.get("/api/v1/health", tags=["system"])
     async def health_check() -> dict[str, Any]:
-        engine = get_demo_engine()
-        overview = engine.get_overview()
+        backend = get_control_backend()
+        overview = await backend.get_overview()
         return {
             "status": "ok",
             "app": settings.app_name,

@@ -117,20 +117,16 @@ async def test_db_integration_all():
 @pytest.mark.integration
 @pytest.mark.skipif(not DATABASE_URL, reason="TEST_DATABASE_URL is not set")
 def test_alembic_migrations():
-    from alembic.config import Config
+    import subprocess
+    import sys
 
-    from alembic import command
-    
-    # Alembic needs sync driver URL
-    sync_url = DATABASE_URL.replace("+asyncpg", "+psycopg2") if DATABASE_URL else ""
-    alembic_cfg = Config("alembic.ini")
-    alembic_cfg.set_main_option("sqlalchemy.url", sync_url)
-    
-    # We run migrations synchronously
-    try:
-        command.upgrade(alembic_cfg, "head")
-        command.downgrade(alembic_cfg, "base")
-        command.upgrade(alembic_cfg, "head")
-    except Exception as e:
-        pytest.fail(f"Alembic migration test failed: {e}")
+    for args in (["upgrade", "head"], ["downgrade", "base"], ["upgrade", "head"]):
+        proc = subprocess.run(
+            [sys.executable, "-m", "alembic", *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            pytest.fail(f"Alembic {' '.join(args)} failed: {proc.stderr or proc.stdout}")
 

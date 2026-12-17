@@ -121,14 +121,15 @@ body {
   overflow-x: clip;
 }
 
-button, input {
+button, input, select {
   font-family: inherit;
   font-size: inherit;
 }
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -1301,10 +1302,145 @@ input:focus-visible {
   border-color: var(--green);
 }
 
+/* SSE Connection Status Pill */
+.sse-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-raised);
+  color: var(--text-secondary);
+}
+
+.sse-pill--live {
+  background-color: var(--green-soft);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: var(--green-text);
+}
+
+.sse-pill--polling {
+  background-color: var(--amber-soft);
+  border-color: rgba(245, 158, 11, 0.28);
+  color: var(--amber-text);
+}
+
+/* Backtest Lab */
+.bt-form {
+  margin-bottom: 16px;
+}
+
+.bt-form__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.bt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bt-field--submit {
+  grid-column: span 2;
+}
+
+.bt-notice {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--amber-soft);
+  border: 1px solid var(--border-banner);
+  color: var(--amber-text);
+  font-size: 12px;
+}
+
+.bt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.bt-kpi-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bt-kpi-card__label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.bt-kpi-card__val {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.bt-kpi-card__sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.bt-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.bt-chart-header .sub-heading {
+  margin: 0;
+}
+
+.bt-curve-readout {
+  font-size: 12px;
+}
+
+.bt-chart-stage {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.bt-chart-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1120px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bt-form__grid,
+  .bt-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bt-field--submit {
+    grid-column: span 3;
   }
 
   .workspace-grid {
@@ -1335,12 +1471,25 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .bt-form__grid,
+  .bt-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bt-field--submit {
+    grid-column: span 2;
+  }
+
   .policy-kv-grid {
     grid-template-columns: 1fr;
   }
 
   .chart-stage {
     height: 260px;
+  }
+
+  .bt-chart-stage {
+    height: 190px;
   }
 
   .topbar__actions {

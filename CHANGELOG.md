@@ -4,6 +4,32 @@ All notable changes to `binance-trading-bot` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-17
+
+### Added
+- **Unified Trading Control Service (`app/services/control_service.py`)**: Introduced `TradingControlBackend` with both `DemoControlBackend` (`APP_DEMO_MODE=true`) and `PostgresControlBackend` (`APP_DEMO_MODE=false`) reading and mutating real PostgreSQL tables across `/health` and `/api/v1/dashboard/*`.
+- **Real PostgreSQL Proposal Approval (`app/api/v1/endpoints/admin.py`)**: Replaced the `HTTP 501` stub on `POST /api/v1/admin/proposals/{proposal_id}/approve` with fresh PostgreSQL candle, indicator, portfolio, and exchange-rule context loading wired to `ProposalApprovalService.approve_proposal()`.
+- **Complete `MarketDataWorker` Pipeline (`app/worker.py`)**: Connected real open `PositionContext` reads from PostgreSQL, live `OpenAIReviewerClient` (with `FailClosedNoKeyReviewerClient` returning `ABSTAIN`/`HOLD` when `OPENAI_API_KEY` is unconfigured), and automated `ApplicationRiskService.process_signal()` routing after confirmed AI reviews to size and persist `TradeProposal` (`PENDING_APPROVAL`) and `AuditEvent` records.
+- **Strategy Plugin Registry (`app/strategy/registry.py`)**: Added `BaseStrategy`, `StrategyParams`, `EmaRsiTrendStrategy`, and `StrategyRegistry` exposing configurable `ema_fast`, `ema_slow`, `rsi_min`, `rsi_max`, `stop_atr_mult`, and `target_rr` (defaulting deterministically to `20/50/50/68/1.5/2.0`) plus `GET /api/v1/dashboard/strategies`.
+- **Historical Backtesting Engine (`app/backtest/engine.py`)**: Reuses production `IndicatorEngine`, `StrategyRegistry`, and `RiskEngine` on deterministic offline synthetic candles (`source="synthetic"`) or read-only Binance public klines (`source="public"`, `/api/v3/klines` with clean offline fallback). Computes `Decimal` Total Return, Net PnL, Win Rate, Profit Factor, Max Drawdown, Sharpe Ratio, Expectancy, Avg R-Multiple, Equity Curve, and Trade Log via CLI (`uv run python main.py backtest`) and API (`POST /api/v1/dashboard/backtest`).
+- **Read-Only Public Market Data Feed (`app/market_data/public_feed.py`)**: Added `PublicMarketDataClient` and `POST /api/v1/dashboard/market/sync-public` to optionally synchronize live public Binance spot prices into Paper Simulation Mode while keeping `LIVE_TRADING_ENABLED=false` hard-locked.
+- **Observability, SSE Streaming & Webhook Alerts**:
+  - Implemented `PrometheusMetrics` in `app/core/metrics.py` and mounted `GET /metrics` (`text/plain; version=0.0.4`).
+  - Added non-blocking `WebhookNotifier` (`app/notifications/webhooks.py`) supporting Telegram Bot API, Discord, and Generic JSON webhooks with 5-second timeouts and URL token redaction.
+  - Added `GET /api/v1/dashboard/stream` Server-Sent Events (SSE) endpoint with clean disconnect/shutdown handling.
+- **Web Dashboard Backtest Lab & Live Stream Upgrade (`app/web/`)**: Added bilingual (`EN | VI`, Dark & Light) **Backtest Lab** tab with parameter controls, 6 KPI cards, HiDPI Canvas **Equity Curve** (`EquityCurveChart`), and Trade History table, plus SSE live status pill (with polling fallback) and **Sync Live Prices** button in Paper Mode.
+- **Production Docker, CI & Community Templates**: Added `migrate` (`alembic upgrade head`) init service to `docker-compose.yml`, extracted local dev `--reload` & volume mounts to `docker-compose.override.yml`, added PostgreSQL 15 `integration-tests` job to `.github/workflows/ci.yml`, added `ADR-006`, and added `.github/` issue/PR templates and Dependabot config.
+
+### Security
+- **Server-Side Scoped RBAC (`app/api/auth.py`, `app/config/settings.py`)**: Added `TRADER_API_KEY` (`["TRADER"]`) and `RISK_MANAGER_API_KEY` (`["TRADER", "RISK_MANAGER"]`) with strict server-side role derivation so client-supplied `X-Operator-Roles` headers can never escalate privileges when `APP_DEMO_MODE=false`.
+- **Non-Demo Startup Secret Validator (`app/config/settings.py`)**: Rejected startup with `ValueError` when `APP_DEMO_MODE=false` or `ENVIRONMENT=production` and `SECRET_KEY` is still a default placeholder or shorter than 32 characters.
+- **Upgraded Runtime Dependencies (`pyproject.toml`, `uv.lock`)**: Upgraded 2024 pinned dependencies (`fastapi`, `uvicorn`, `openai`, `httpx`, `pydantic`, `pydantic-settings`, `sqlalchemy[asyncio]`, `alembic`, `asyncpg`, `redis`, `websockets`) to current stable Python 3.12+ releases.
+
+### Fixed
+- **OpenAI Structured-Output Client (`app/ai/client.py`)**: Fixed broken `openai` SDK call by removing `# type: ignore[attr-defined]`, migrating to the verified `client.responses.parse(..., instructions=..., input=..., text_format=AIReviewerOutput, store=False)` signature, and enriching prompts with indicator context (`close`, `ema20`, `ema50`, `rsi14`, `atr14`).
+- **Foreign Key Propagation (`app/risk/services.py`, `app/risk/schemas.py`)**: Wired persisted `AIReview.id` into `ReviewedSignalContext.reviewed_signal_id` so PostgreSQL `RiskDecision` and `TradeProposal` foreign keys link cleanly.
+- **Documentation Hygiene**: Removed duplicate root `PHASE5A_VERIFICATION.md` and `docs/SECURITY.md` and marked `docs/adr-003-react-vite-spa-instead-of-nextjs.md` as superseded by `ADR-006`.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added
@@ -23,4 +49,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Resolved all 70 `ruff` lint issues and 107 strict `mypy` errors across `app/` and `tests/`.
 - Removed tracked `.coverage` artifact from Git and tightened `.gitignore`.
 
+[1.1.0]: https://github.com/KinSred/binance-trading-bot/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/KinSred/binance-trading-bot/releases/tag/v1.0.0

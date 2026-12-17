@@ -1,4 +1,5 @@
-from datetime import UTC, datetime
+import os
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -15,34 +16,41 @@ from app.strategy.candidate_repository import CandidateRepository
 from app.strategy.engine import StrategyEngine
 from app.strategy.schemas import PositionContext
 
+DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
+
 
 @pytest.mark.asyncio
+@pytest.mark.integration
+@pytest.mark.skipif(not DATABASE_URL, reason="TEST_DATABASE_URL is not set")
 async def test_pipeline_wiring():
-    # Setup in-memory SQLite for testing the pipeline
-    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
-    
+    assert DATABASE_URL is not None
+    engine = create_async_engine(DATABASE_URL)
+
     async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
-        
+
     async_session = async_sessionmaker(engine, expire_on_commit=False)
-    
+
     # 1. Create fake candles to ensure warmup is complete
     candles = []
     base_time = datetime(2023, 1, 1, 0, 0, tzinfo=UTC)
-    # 60 candles to warm up EMA50
+    # 60 sequential 15m candles to warm up EMA50 without gaps
     for i in range(60):
+        open_t = base_time + timedelta(minutes=15 * i)
+        close_t = open_t + timedelta(minutes=15)
         c = Candle(
             exchange="binance_testnet",
             symbol="BTCUSDT",
             timeframe="15m",
-            open_time=base_time,
-            close_time=base_time, # Simplify for test
+            open_time=open_t,
+            close_time=close_t,
             open=Decimal("100"),
             high=Decimal("110"),
             low=Decimal("90"),
-            close=Decimal("105") if i > 50 else Decimal("95"), # Up trend at the end
+            close=Decimal("105") if i > 50 else Decimal("95"),
             volume=Decimal("1000"),
-            is_closed=True
+            is_closed=True,
         )
         candles.append(c)
         

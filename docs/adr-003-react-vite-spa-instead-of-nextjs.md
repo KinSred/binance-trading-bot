@@ -1,7 +1,7 @@
 # ADR 003: React Vite SPA instead of Next.js
 
 ## Status
-Accepted
+Superseded by [ADR-006](adr-006-integrated-zero-build-dashboard.md)
 
 ## Context
 Dự án cần một Dashboard UI để hiển thị trạng thái của Bot, Portfolio, Log sự kiện, và đặc biệt là giao diện duyệt/từ chối đề xuất giao dịch (Trade Proposals). Dashboard này chỉ phục vụ nội bộ (Internal SPA), yêu cầu xác thực, không cần tính năng SEO hay Server-Side Rendering (SSR).

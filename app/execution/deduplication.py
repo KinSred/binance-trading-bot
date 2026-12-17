@@ -1,4 +1,5 @@
 import logging
+from typing import Any, cast
 
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,7 +37,7 @@ class DeduplicationService:
         result = await session.execute(stmt)
         
         # If rowcount is 1, it was inserted. If 0, it was a conflict (duplicate).
-        if result.rowcount == 0:
+        if cast(Any, result).rowcount == 0:
             logger.debug(f"Idempotency key {key} already exists. Event is a duplicate.")
             return False
             

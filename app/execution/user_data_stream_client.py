@@ -30,7 +30,7 @@ class UserDataSubscriptionManager:
         self.message_handler = message_handler
         self.auth_strategy = AuthStrategy.HMAC_SIGNATURE_SUBSCRIPTION
         
-        self.ws: websockets.WebSocketClientProtocol | None = None
+        self.ws: websockets.ClientConnection | None = None
         self.subscription_id: str | None = None
         
         self.running = False

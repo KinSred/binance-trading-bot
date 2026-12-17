@@ -46,6 +46,47 @@ def test_production_mode_validation():
 
 
 def test_secret_not_in_repr():
-    settings = Settings(binance_api_secret="SUPER_SECRET_KEY")
+    settings = Settings(
+        binance_api_secret="SUPER_SECRET_KEY",
+        trader_api_key="TRADER_SECRET_TOKEN_XYZ",
+        risk_manager_api_key="RISK_SECRET_TOKEN_ABC",
+    )
     repr_str = repr(settings)
     assert "SUPER_SECRET_KEY" not in repr_str
+    assert "TRADER_SECRET_TOKEN_XYZ" not in repr_str
+    assert "RISK_SECRET_TOKEN_ABC" not in repr_str
+
+
+def test_non_demo_and_production_reject_default_or_short_secret_key():
+    # Default demo mode remains frictionless
+    demo_cfg = Settings(app_demo_mode=True)
+    assert demo_cfg.app_version == "1.1.0"
+
+    # APP_DEMO_MODE=false with default placeholder fails fast
+    with pytest.raises(ValidationError, match="secret_key must be replaced"):
+        Settings(app_demo_mode=False)
+
+    # APP_DEMO_MODE=false with short (<32 chars) secret fails fast
+    with pytest.raises(ValidationError, match="at least 32 characters"):
+        Settings(app_demo_mode=False, secret_key="too-short-secret-123")
+
+    # environment=production with default placeholder fails fast even if demo_mode=True
+    with pytest.raises(ValidationError, match="secret_key must be replaced"):
+        Settings(environment="production")
+
+    # Strong 32+ char secret succeeds
+    strong_cfg = Settings(
+        app_demo_mode=False,
+        secret_key="x9K!mP2qR7vL4nW8zB5tC3yF6hJ0dS1e",
+        trader_api_key="trader-key-strong-1234567890",
+        risk_manager_api_key="risk-key-strong-0987654321",
+    )
+    assert strong_cfg.app_demo_mode is False
+
+
+def test_scoped_operator_keys_must_be_distinct():
+    with pytest.raises(ValidationError, match="trader_api_key and risk_manager_api_key must be distinct"):
+        Settings(
+            trader_api_key="identical-key-value",
+            risk_manager_api_key="identical-key-value",
+        )
