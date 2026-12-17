@@ -36,6 +36,11 @@ def test_demo_engine_candles_and_warmup(symbol: str, timeframe: str):
     assert last["atr14"] is not None
     assert data["latest_signal"]["warmup_complete"] is True
     assert data["latest_signal"]["data_quality_flags"] == []
+    # Strategy rule reasons must round raw Decimal values to at most 2 decimals
+    import re
+
+    for reason in data["latest_signal"]["reasons"]:
+        assert not re.search(r"\d+\.\d{3,}", reason), f"Unformatted decimal in reason: {reason}"
 
 
 def test_demo_engine_invalid_symbol_and_timeframe():

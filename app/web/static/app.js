@@ -243,7 +243,10 @@
       : i18n.t("chart.warmupPending");
 
     const reasonsList = document.getElementById("chart-signal-reasons");
-    const reasons = sig.reasons && sig.reasons.length ? sig.reasons : ["No active entry signal"];
+    const reasons =
+      sig.reasons && sig.reasons.length
+        ? sig.reasons.map((r) => i18n.translateReason(r))
+        : [i18n.t("chart.noActiveSignal")];
     reasonsList.innerHTML = reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
 
     if (chartInstance) {
@@ -689,6 +692,7 @@
 
   function openKillResetModal() {
     const modal = document.getElementById("kill-reset-modal");
+    document.getElementById("kill-reset-reason").value = i18n.t("modal.defaultReason");
     document.getElementById("kill-reset-phrase").value = "";
     document.getElementById("modal-error").classList.add("is-hidden");
     modal.classList.remove("is-hidden");
@@ -701,7 +705,7 @@
 
   async function confirmKillReset() {
     const phrase = document.getElementById("kill-reset-phrase").value.trim();
-    const reason = document.getElementById("kill-reset-reason").value.trim() || "Operator verified state";
+    const reason = document.getElementById("kill-reset-reason").value.trim() || i18n.t("modal.defaultReason");
     const errEl = document.getElementById("modal-error");
     if (phrase !== "I CONFIRM RESET") {
       errEl.textContent = i18n.t("modal.phraseMismatch");

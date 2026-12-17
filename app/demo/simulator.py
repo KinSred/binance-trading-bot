@@ -13,6 +13,7 @@ import asyncio
 import hashlib
 import math
 import random
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -232,6 +233,14 @@ def _to_float(value: Decimal | None, places: int = 2) -> float | None:
     return round(float(value), places)
 
 
+_LONG_DECIMAL_RE = re.compile(r"(\d+\.\d{2})\d+")
+
+
+def _format_reason_numbers(reason: str) -> str:
+    """Round long raw Decimal substrings (e.g. 95661.434215132...) cleanly to 2 decimal places."""
+    return _LONG_DECIMAL_RE.sub(lambda m: f"{Decimal(m.group(0)).quantize(Decimal('0.01'))}", reason)
+
+
 class DemoSimulationEngine:
     """In-memory deterministic simulation engine for zero-config Open-Source Demo Mode."""
 
@@ -397,7 +406,7 @@ class DemoSimulationEngine:
             "timeframe": timeframe,
             "action": candidate.action.value,
             "confidence": candidate.confidence,
-            "reasons": candidate.reasons,
+            "reasons": [_format_reason_numbers(r) for r in candidate.reasons],
             "close": float(snapshot.close),
             "ema20": _to_float(snapshot.ema20, 2),
             "ema50": _to_float(snapshot.ema50, 2),

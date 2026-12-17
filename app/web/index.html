@@ -91,7 +91,7 @@
             </svg>
           </button>
 
-          <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--docs">
+          <a id="link-api-docs" href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--docs" aria-label="API Docs" title="API Docs" data-i18n-aria="actions.apiDocs" data-i18n-title="actions.apiDocs">
             <span data-i18n="actions.apiDocs">API Docs</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -109,9 +109,9 @@
     <section class="ticker-strip" aria-label="Tracked market pairs">
       <div id="ticker-list" class="ticker-strip__items"></div>
       <div class="ticker-strip__meta mono">
-        <span data-i18n="meta.tick">Tick</span>: <strong id="meta-tick-count">0</strong>
+        <span><span data-i18n="meta.tick">Tick</span>: <strong id="meta-tick-count">0</strong></span>
         <span class="meta-sep" aria-hidden="true">/</span>
-        <span data-i18n="meta.updated">Updated</span>: <span id="meta-server-time">--:--:-- UTC</span>
+        <span><span data-i18n="meta.updated">Updated</span>: <span id="meta-server-time">--:--:-- UTC</span></span>
       </div>
     </section>
 
@@ -440,7 +440,7 @@
           Resetting the kill switch re-enables trade proposal approvals. Verify portfolio balances and reconciliation status before proceeding.
         </p>
         <label class="field-label" for="kill-reset-reason" data-i18n="modal.reasonLabel">Audit reason</label>
-        <input id="kill-reset-reason" type="text" class="field-input" value="Operator verified balances and risk state" />
+        <input id="kill-reset-reason" type="text" class="field-input" value="" />
 
         <label class="field-label" for="kill-reset-phrase" data-i18n="modal.phraseLabel">Type exact confirmation phrase: I CONFIRM RESET</label>
         <input id="kill-reset-phrase" type="text" class="field-input mono" placeholder="I CONFIRM RESET" autocomplete="off" />

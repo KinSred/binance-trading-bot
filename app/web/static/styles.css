@@ -1323,6 +1323,14 @@ input:focus-visible {
     padding: 0 12px;
   }
 
+  .safety-banner__sep {
+    display: none;
+  }
+
+  .topbar {
+    position: static;
+  }
+
   .kpi-grid {
     grid-template-columns: 1fr;
   }

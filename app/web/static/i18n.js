@@ -48,6 +48,7 @@
         rsiLegend: "RSI(14) [50–68 entry zone]",
         atrLegend: "ATR(14)",
         ruleEvaluation: "Deterministic rule evaluation",
+        noActiveSignal: "No active entry signal",
         warmupReady: "Warmup complete ({n} closed bars)",
         warmupPending: "Warmup incomplete",
         entryLine: "ENTRY",
@@ -164,6 +165,7 @@
         killResetTitle: "Reset persistent kill switch",
         killResetDesc: "Resetting the kill switch re-enables trade proposal approvals. Verify portfolio balances and reconciliation status before proceeding.",
         reasonLabel: "Audit reason",
+        defaultReason: "Operator verified balances and risk state",
         phraseLabel: "Type exact confirmation phrase: I CONFIRM RESET",
         cancel: "Cancel",
         confirmReset: "Confirm reset",
@@ -257,6 +259,7 @@
         rsiLegend: "RSI(14) [vùng vào lệnh 50–68]",
         atrLegend: "ATR(14)",
         ruleEvaluation: "Đánh giá quy tắc tất định",
+        noActiveSignal: "Chưa có tín hiệu vào lệnh mới",
         warmupReady: "Đủ dữ liệu khởi động ({n} nến đã đóng)",
         warmupPending: "Chưa đủ dữ liệu khởi động",
         entryLine: "VÀO LỆNH",
@@ -373,6 +376,7 @@
         killResetTitle: "Xác nhận gỡ bỏ Kill Switch",
         killResetDesc: "Gỡ bỏ Kill Switch sẽ cho phép tiếp tục phê duyệt đề xuất lệnh mới. Hãy kiểm tra lại số dư và trạng thái đối soát trước khi xác nhận.",
         reasonLabel: "Lý do ghi nhật ký kiểm toán",
+        defaultReason: "Người vận hành đã kiểm tra số dư và trạng thái rủi ro",
         phraseLabel: "Nhập chính xác cụm từ xác nhận: I CONFIRM RESET",
         cancel: "Hủy bỏ",
         confirmReset: "Xác nhận gỡ khóa",
@@ -477,11 +481,55 @@
     return currentLocale;
   }
 
+  function formatDecimalText(text) {
+    return String(text || "").replace(/(\d+\.\d{2})\d+/g, (match) => Number(match).toFixed(2));
+  }
+
+  function translateReason(rawReason) {
+    const clean = formatDecimalText(rawReason);
+    if (currentLocale !== "vi") return clean;
+
+    const exactMap = {
+      "All entry conditions met": "Đáp ứng đủ toàn bộ điều kiện vào lệnh",
+      "EMA20 not above EMA50": "EMA20 chưa nằm trên EMA50",
+      "Price not above EMA20": "Giá đóng cửa chưa nằm trên EMA20",
+      "Volume below SMA20": "Khối lượng thấp hơn trung bình SMA20",
+      "Position open, exit conditions not met": "Vị thế đang mở, chưa chạm điều kiện thoát lệnh",
+      "Indicators warmup not complete": "Chưa hoàn tất giai đoạn khởi động chỉ báo",
+      "Unresolved data gap": "Phát hiện khoảng trống dữ liệu chưa bù",
+      "Missing indicator values despite warmup complete": "Thiếu giá trị chỉ báo sau khi khởi động",
+    };
+    if (exactMap[clean]) return exactMap[clean];
+
+    let m = clean.match(/^Price ([\d.,]+) crossed below EMA20 ([\d.,]+)$/);
+    if (m) return `Giá ${m[1]} cắt xuống dưới EMA20 ${m[2]}`;
+
+    m = clean.match(/^RSI ([\d.,]+) outside \[50, 68\]$/);
+    if (m) return `RSI(14) ở mức ${m[1]}, nằm ngoài vùng [50, 68]`;
+
+    m = clean.match(/^Snapshot is stale\. Latency: ([\d.,]+)s$/);
+    if (m) return `Dữ liệu bị trễ (${m[1]} giây)`;
+
+    return clean;
+  }
+
   function applyStaticTranslations() {
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (key) {
         el.textContent = t(key);
+      }
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (key) {
+        el.setAttribute("aria-label", t(key));
+      }
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-title");
+      if (key) {
+        el.setAttribute("title", t(key));
       }
     });
     document.querySelectorAll("[data-lang]").forEach((btn) => {
@@ -494,6 +542,7 @@
   global.BTB_I18N = {
     t,
     enumLabel,
+    translateReason,
     setLocale,
     getLocale,
     applyStaticTranslations,
