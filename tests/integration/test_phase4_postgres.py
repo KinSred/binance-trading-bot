@@ -252,7 +252,13 @@ async def test_rollback_does_not_leave_orphan_outbox(engine_and_session):
     
     async with session_maker() as session:
         # Create an outbox event, but then rollback
-        outbox = OutboxEvent(aggregate_type="Test", aggregate_id="123", event_type="Test", idempotency_key="123")
+        outbox = OutboxEvent(
+            aggregate_type="Test",
+            aggregate_id="123",
+            event_type="Test",
+            payload={"test": True},
+            idempotency_key="123",
+        )
         session.add(outbox)
         await session.flush()
         

@@ -14,7 +14,7 @@ from app.models.ai import AIReview
 from app.models.bot import BotState, DailyRiskState
 from app.models.market import MarketSnapshot
 from app.models.outbox import OutboxEvent
-from app.models.risk import ExchangeRuleSnapshot, PortfolioSnapshot
+from app.models.risk import ExchangeRuleSnapshot, MarketExecutionContext, PortfolioSnapshot
 from app.models.strategy import StrategyCandidate
 from app.models.trading_workflow import ProposalApproval, TradeProposal
 from app.risk.approval_service import ProposalApprovalService
@@ -153,13 +153,8 @@ async def test_concurrent_approval():
         exchange_rules=exchange_rules,
         daily_state=daily_state,
         bot_state=BotState(paused=False),
-        market_context=None # type: ignore
+        market_context=MarketExecutionContext(payload={"close": "100.0"}, context_hash="h"),
     )
-    # mock payload
-    class MockMarketContext:
-        payload = {"close": "100.0"}
-        context_hash = "h"
-    context.market_context = MockMarketContext() # type: ignore
 
     async def approve_task(operator_id: str):
         async with async_session() as session:
@@ -199,3 +194,5 @@ async def test_concurrent_approval():
         stmt_outbox = select(OutboxEvent).where(OutboxEvent.aggregate_id == str(proposal_id))
         outboxes = (await session.execute(stmt_outbox)).scalars().all()
         assert len(outboxes) == 1
+
+    await engine.dispose()

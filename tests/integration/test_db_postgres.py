@@ -117,10 +117,23 @@ async def test_db_integration_all():
 @pytest.mark.integration
 @pytest.mark.skipif(not DATABASE_URL, reason="TEST_DATABASE_URL is not set")
 def test_alembic_migrations():
+    import asyncio
     import subprocess
     import sys
 
-    for args in (["upgrade", "head"], ["downgrade", "base"], ["upgrade", "head"]):
+    import asyncpg
+
+    async def _reset_public_schema() -> None:
+        assert DATABASE_URL is not None
+        conn = await asyncpg.connect(DATABASE_URL.replace("+asyncpg", ""))
+        try:
+            await conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+        finally:
+            await conn.close()
+
+    asyncio.run(_reset_public_schema())
+
+    for args in (["upgrade", "head"], ["downgrade", "base"], ["upgrade", "head"], ["downgrade", "base"]):
         proc = subprocess.run(
             [sys.executable, "-m", "alembic", *args],
             capture_output=True,
