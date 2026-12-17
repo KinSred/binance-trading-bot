@@ -50,6 +50,11 @@ def test_web_dashboard_html_static_assets_and_openapi(client: TestClient):
         assert 'data-tab="backtest"' in resp.text
         assert "btn-sync-public" in resp.text
         assert "sse-status-badge" in resp.text
+        assert 'rel="icon"' in resp.text
+
+    fav_resp = client.get("/favicon.ico")
+    assert fav_resp.status_code == 200
+    assert "image/svg+xml" in fav_resp.headers["content-type"]
 
     for asset in ("/static/styles.css", "/static/i18n.js", "/static/chart.js", "/static/app.js"):
         resp = client.get(asset)

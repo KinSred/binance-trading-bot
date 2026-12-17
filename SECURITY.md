@@ -14,8 +14,8 @@ Financial safety, credential isolation, and deterministic risk enforcement are f
 - **Never commit secrets**: `.env`, `.env.local`, and `.env.*.local` are excluded via `.gitignore`. Keep `.env.example` strictly populated with placeholders.
 - **No withdrawal permissions**: Never enable withdrawal or margin/futures permissions on any Binance API key used with this software.
 - **Separate credentials**: Use dedicated Binance Spot Testnet keys for validation workflows; never reuse production keys in development or staging.
-- **Secret redaction**: `binance_api_key`, `binance_api_secret`, `openai_api_key`, `postgres_password`, and `secret_key` are configured with `repr=False` and `exclude=True` in `Settings`, verified by `tests/unit/test_secret_redaction.py`.
-- **Operator API authentication**: When `APP_DEMO_MODE=false`, operator control endpoints require constant-time `X-API-Key` verification (`hmac.compare_digest`), `X-Operator-Id`, and explicit `X-Operator-Roles` (`TRADER` / `RISK_MANAGER`).
+- **Secret redaction**: `binance_api_key`, `binance_api_secret`, `openai_api_key`, `postgres_password`, `secret_key`, `trader_api_key`, `risk_manager_api_key`, `webhook_url`, `discord_webhook_url`, and `telegram_bot_token` are configured with `repr=False` and `exclude=True` in `Settings`, verified by `tests/unit/test_secret_redaction.py`.
+- **Server-side scoped RBAC & startup secret guard**: When `APP_DEMO_MODE=false` (or `ENVIRONMENT=production`), startup fails fast (`ValueError`) if `SECRET_KEY` is a default placeholder or shorter than 32 characters. Operator authentication (`app/api/auth.py`) performs constant-time `hmac.compare_digest` verification against server-side scoped keys (`TRADER_API_KEY` grants `["TRADER"]`; `RISK_MANAGER_API_KEY` grants `["TRADER", "RISK_MANAGER"]`, with least-privilege `SECRET_KEY` fallback granting only `["TRADER"]` when scoped keys are unset) plus `X-Operator-Id`. Client-supplied `X-Operator-Roles` headers can **never** escalate privileges when `APP_DEMO_MODE=false`.
 
 ## 3. AI Reviewer Isolation
 

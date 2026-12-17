@@ -544,7 +544,6 @@
       // X-axis dates
       ctx.fillStyle = axisColor;
       ctx.font = "10px 'JetBrains Mono', 'Consolas', monospace";
-      ctx.textAlign = "center";
       ctx.textBaseline = "top";
       const ticks = width < 480 ? 4 : 6;
       for (let t = 0; t < ticks; t++) {
@@ -553,6 +552,7 @@
         const mo = String(dt.getUTCMonth() + 1).padStart(2, "0");
         const dd = String(dt.getUTCDate()).padStart(2, "0");
         const hh = String(dt.getUTCHours()).padStart(2, "0");
+        ctx.textAlign = t === 0 ? "left" : t === ticks - 1 ? "right" : "center";
         ctx.fillText(`${mo}/${dd} ${hh}:00`, xFor(idx), height - 16);
       }
 

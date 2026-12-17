@@ -99,6 +99,21 @@ def create_app() -> FastAPI:
             "timestamp": datetime.now(UTC).isoformat(),
         }
 
+    @application.get("/favicon.ico", include_in_schema=False)
+    async def favicon() -> Response:
+        svg = (
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+            "<rect width='32' height='32' rx='8' fill='#121823'/>"
+            "<path d='M6 22l7-7 5 5 8-9M21 11h5v5' fill='none' stroke='#60a5fa' "
+            "stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>"
+            "</svg>"
+        )
+        return Response(
+            content=svg,
+            media_type="image/svg+xml",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
     @application.get("/", include_in_schema=False, response_model=None)
     @application.get("/dashboard", include_in_schema=False, response_model=None)
     async def serve_dashboard() -> Response:

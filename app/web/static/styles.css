@@ -307,6 +307,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* Buttons */
@@ -511,7 +512,13 @@ select:focus-visible {
   color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  column-gap: 8px;
+}
+
+.ticker-strip__meta > span {
+  white-space: nowrap;
 }
 
 .meta-sep {
@@ -1311,6 +1318,7 @@ select:focus-visible {
   border-radius: var(--radius-sm);
   font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-raised);
   color: var(--text-secondary);
@@ -1495,6 +1503,17 @@ select:focus-visible {
   .topbar__actions {
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
+  }
+
+  .topbar__actions .control-group {
+    max-width: 100%;
+    gap: 6px;
+  }
+
+  .topbar__actions .btn {
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .btn--docs span {
